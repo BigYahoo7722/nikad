@@ -1,0 +1,49 @@
+# ربات پایتونی نیکاد روی GitHub Actions: با هر فرمان جدید پنل (فایل inbox/*.json) بیدار می‌شود،
+# فرمان را بررسی و اعمال می‌کند، سایت را منتشر می‌کند و می‌خوابد.
+name: nikad-bot
+on:
+  push:
+    paths:
+      - 'inbox/*.json'
+      - 'public/**'
+      - 'bot/**'
+      - 'core.py'
+      - 'tools/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: nikad-bot
+  cancel-in-progress: false
+jobs:
+  bot-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: سیاست امنیت محتوا برای صفحات
+        run: python3 tools/csp.py public
+      - name: ربات پایتون
+        run: python3 bot/bot.py --git
+      - name: فونت Vazirmatn (از npm، با بررسی هش؛ اگر نشد سایت با فونت سیستم کار می‌کند)
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p public/fonts /tmp/vz
+          (cd /tmp/vz && npm pack vazirmatn@33.0.3 --silent && tar xzf vazirmatn-33.0.3.tgz)
+          cp /tmp/vz/package/fonts/webfonts/Vazirmatn-Regular.woff2 /tmp/vz/package/fonts/webfonts/Vazirmatn-Bold.woff2 /tmp/vz/package/OFL.txt public/fonts/
+          echo "e382101336c6eb32cfb31381c027d02d2e0354bad08f6a395d4088beb3db3d91  public/fonts/Vazirmatn-Regular.woff2" > /tmp/vz.sha
+          echo "836fae7d42d83faa249bc00e0099592be98a1fa260d22d82f269b6091e585627  public/fonts/Vazirmatn-Bold.woff2" >> /tmp/vz.sha
+          echo "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31  public/fonts/OFL.txt" >> /tmp/vz.sha
+          sha256sum -c /tmp/vz.sha || { rm -f public/fonts/*.woff2; exit 1; }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
