@@ -1,0 +1,6 @@
+*.key
+nikad-credentials*
+.env
+__pycache__/
+*.pyc
+public/fonts/
