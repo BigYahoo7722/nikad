@@ -75,7 +75,7 @@ shutil.copy(SRC+'/core.py',w2);shutil.copytree(SRC+'/bot',w2+'/bot',dirs_exist_o
 r=subprocess.run([sys.executable,'bot/bot.py','--git'],cwd=w2,env={**os.environ,'NIKAD_ROOT':w2,'GIT_AUTHOR_NAME':'x','GIT_COMMITTER_NAME':'x','GIT_AUTHOR_EMAIL':'x@x','GIT_COMMITTER_EMAIL':'x@x'},capture_output=True,text=True)
 T('bot --git: commits and pushes the result to origin (exit 0)',r.returncode==0 and 'push شد' in r.stdout)
 v=base+'/v';subprocess.run(['git','clone','-q',origin,v],check=True,capture_output=True);Lv=json.load(open(v+'/public/listings.json',encoding='utf-8'))['listings']
-T('origin now has the listing + its photo, command file removed',len(Lv)==1 and Lv[0]['t']=='ملک گیت' and os.path.exists(v+'/public/'+Lv[0]['img'][0]) and n1 not in os.listdir(v+'/inbox'))
-T('a command that arrived during the run is kept for the next run (not lost)',any(f.endswith('.json') for f in os.listdir(v+'/inbox')))
+T('origin now has the listing + its photo, command file removed',len(Lv)==2 and Lv[-1]['t']=='ملک گیت' and os.path.exists(v+'/public/'+Lv[-1]['img'][0]) and n1 not in os.listdir(v+'/inbox'))
+T('a queued run on a stale checkout syncs first and applies the newer command too',not any(f.endswith('.json') for f in os.listdir(v+'/inbox')))
 shutil.rmtree(base)
 print('\nBOT RESULT:',sum(ok),'/',len(ok))
