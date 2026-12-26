@@ -1,69 +1,138 @@
-# سایت نیکاد روی گیت‌هاب (ربات پایتون در GitHub Actions)
+<div align="center">
 
-## چطور کار می‌کند
-1. شما در پنل (`panel.html`) فرمان می‌دهید: افزودن ملک، عکس، ویدیو، سؤال دستیار و ...
-2. پنل فرمان و فایل‌ها را در پوشه‌ی `inbox/` مخزن می‌گذارد.
-3. **ربات پایتون** (`bot/bot.py`) در GitHub Actions بیدار می‌شود، هر فرمان را اعتبارسنجی و اعمال می‌کند، سایت را منتشر می‌کند و می‌خوابد.
-4. پنل خودش بررسی می‌کند و می‌نویسد: «۳ از ۳ … در سایت قرار گرفت ✓». هر تغییر معمولاً **۱ تا ۳ دقیقه** طول می‌کشد.
+# نیکاد | Nikad
 
-هیچ سروری لازم نیست. ورود فقط با نام کاربری و رمز ۳۲ نویسه‌ای در فایل `nikad-credentials.txt` است (آن فایل را هرگز در گیت‌هاب نگذارید).
+**وب‌سایت املاک مشهد با پنل مدیریت و ربات‌های پایتون، بدون سرور**
+**A serverless real estate website for Mashhad, with an admin panel and Python bots**
 
-## قدم‌ها (فقط یک بار، حدود ۱۵ دقیقه)
-**پیش‌نیاز:** حساب گیت‌هاب. ورود دومرحله‌ای (2FA) را برایش فعال کنید.
+[فارسی](#فارسی) • [English](#english)
 
-1. **مخزن بسازید:** New repository ← نام مثلاً `nikad` ← **Public** ← Create. (صفحه‌ی رایگان گیت‌هاب برای مخزن عمومی است. چون عمومی است، چیزی مهم و رمزنشده توی آن نگذارید.)
-2. **فایل‌ها را آپلود کنید:** زیپ را باز کنید. در مخزن: Add file ← Upload files ← همه‌ی فایل‌ها و پوشه‌ها (`public`، `bot`، `tools`، `docs`، `tests`، `inbox`، `core.py` و ...) را بکشید ← Commit. ساختار پوشه‌ها باید حفظ شود. برای بار اول کامپیوتر راحت‌تر است.
-3. **فایل ربات (ورک‌فلو):** اگر پوشه‌ی `.github` آپلود نشد (پوشه‌های نقطه‌دار گاهی مخفی‌اند): Add file ← Create new file ← نام: `.github/workflows/nikad-bot.yml` ← محتوای فایل `docs/workflow-copy.yml.txt` را کپی کنید ← Commit.
-4. **انتشار با Actions:** Settings ← Pages ← Build and deployment ← Source: **GitHub Actions**.
-5. **اجازه‌ی ربات:** Settings ← Actions ← General ← Workflow permissions ← **Read and write permissions** ← Save.
-6. **اولین اجرا:** تب Actions ← «nikad-bot» ← اگر خودش شروع نشد، Run workflow. صبر کنید سبز شود. نشانی سایت در Settings ← Pages: `https://نام‌کاربری.github.io/nikad/`
-7. **توکن بسازید** (حساب، نه مخزن): Settings ← Developer settings ← Personal access tokens ← **Fine-grained tokens** ← Generate new token:
-   - Repository access: Only select repositories ← فقط `nikad`
-   - Permissions ← Repository permissions ← **Contents: Read and write** (بقیه را دست نزنید؛ به‌خصوص **Workflows** را ندهید تا توکن نتواند ربات را عوض کند)
-   - Expiration: مثلاً ۹۰ روز تا یک سال
-   - Generate و توکن (`github_pat_...`) را همان لحظه کپی کنید؛ دوباره نشان داده نمی‌شود.
-8. **اولین ورود:** `https://نام‌کاربری.github.io/nikad/panel.html` ← نام کاربری و رمز از `nikad-credentials.txt` ← صفحه‌ی «اتصال به گیت‌هاب»: مخزن خودکار پر می‌شود، توکن را بگذارید ← «اتصال و ورود». چند دقیقه بعد (انتشار) از هر دستگاهی فقط با نام کاربری و رمز وارد می‌شوید.
+</div>
 
-## کار روزانه
-پنل ← ملک‌ها ← ملک جدید ← عکس‌ها، پلان، ویدیو، مشخصات ← «ذخیره و انتشار در سایت». پیام‌های ۱ از ۳ تا ۳ از ۳ را ببینید. دو بار «ذخیره» پشت‌سرهم مشکلی ندارد؛ ربات همه را به ترتیب اجرا می‌کند.
+---
 
-## چیزهایی که در نسخه‌ی گیت‌هاب نیست (عمداً، چون سرور ندارد)
-- **فقط یک جفت نام کاربری و رمز** (چند کاربر و ورود دومرحله‌ای ندارد). هر کس این دو را داشته باشد می‌تواند همه‌چیز را عوض کند.
-- **درخواست‌های مشتری ذخیره نمی‌شود.** در «تنظیمات» **واتساپ یا تلگرام** را بگذارید تا فرم سایت پیام آماده بفرستد. سؤال‌های بی‌پاسخ دستیار هم ثبت نمی‌شود.
-- هر تغییر ۱ تا ۳ دقیقه طول می‌کشد (صف Actions + انتشار).
-- ویدیو تا ۲۵ مگابایت. ویدیو و عکس‌ها در مخزن می‌مانند و تاریخچه‌ی گیت حجمشان را نگه می‌دارد (حذف ویدیو حجم تاریخچه را کم نمی‌کند). کل سایت را زیر حدود ۱ گیگ نگه دارید و محدودیت‌های فعلی گیت‌هاب Pages را از مستنداتش تأیید کنید.
-- **دسترسی از ایران** به `github.io` و `api.github.com` را من نتوانستم تأیید کنم. **قبل از ارائه با اینترنت ایران** هم سایت و هم پنل را امتحان کنید.
+<div dir="rtl">
 
-## امنیت (صادقانه)
-- ورود: نام کاربری و رمز (هر کدام ۳۲ نویسه‌ی تصادفی، حدود ۱۸۶ بیت) با PBKDF2 (۶۰۰ هزار دور) به یک کلید AES تبدیل می‌شوند. توکن گیت‌هاب با آن کلید رمزنگاری و در `public/vault.json` ذخیره می‌شود. فایل عمومی است ولی بدون نام کاربری و رمز بی‌فایده است.
-- مرورگر توکن را روی دیسک ذخیره نمی‌کند و بعد از ۳۰ دقیقه بی‌فعالیتی از پنل خارج می‌شود.
-- توکن فقط به محتوای همین مخزن دسترسی دارد.
-- ربات هر فرمان را بررسی می‌کند: فایل جعلی (مثلاً HTML با پسوند JPG)، مسیر مخرب، حجم زیاد، فرمان خراب و فرمان تکراری رد می‌شوند.
-- صفحات سیاست امنیت محتوا (CSP) دارند.
-- **اگر نام کاربری و رمز لو رفت:** مهاجم می‌تواند توکن را از `vault.json` بازکند و سایت را عوض کند. فوراً: توکن را در گیت‌هاب Revoke کنید، `python3 tools/make_credentials.py --out ../جدید.txt` را اجرا کنید (بدون ذخیره‌ی خروجی در مخزن)، `public/auth.json` جدید را commit و `public/vault.json` را حذف کنید.
-- چون مخزن عمومی است، تاریخچه‌ی تغییرات (چه کسی/کی/چه چیزی) هم عمومی است.
+## فارسی
 
-## وقتی توکن منقضی شد
-وارد پنل شوید. به‌جای خطا، صفحه‌ی «اتصال به گیت‌هاب» می‌آید؛ توکن تازه را وارد کنید (مرحله‌ی ۷).
+### امکانات
+**سایت:** فهرست و فیلتر ملک‌ها، جستجوی متنی، دستیار پاسخ‌گو، نمایش تمام‌صفحه‌ی عکس و پلان، ویدیو و فرم مشاوره.
 
-## مشکل‌یابی
-- **سایت بالا نیامد / ۴۰۴:** Settings ← Pages ← Source باید «GitHub Actions» باشد؛ تب Actions اجرای سبز داشته باشد.
-- **Actions قرمز با خطای permission:** مرحله‌ی ۵.
-- **پنل می‌گوید «ربات این فرمان را نپذیرفت»:** دلیلش در همان پیام است (مثلاً فایل نامعتبر یا حجم زیاد).
-- **«ربات در زمان انتظار جواب نداد»:** تب Actions را ببینید؛ اجرای قرمز را باز کنید.
-- **«توکن نامعتبر»:** مرحله‌ی «وقتی توکن منقضی شد».
-- **تغییری دیده نمی‌شود:** ۳ دقیقه صبر کنید و صفحه را تازه کنید (کش مرورگر).
+**پنل مدیریت:** مدیریت ملک‌ها، دستیار و تنظیمات؛ نوار آپلود با سرعت و زمان باقی‌مانده؛ ساخت ملک از متن آگهی؛ تأیید و رد گروهی پیشنهادها.
 
-## چک‌لیست قبل از ارائه
-1. سایت با اینترنت ایران باز می‌شود؟ پنل هم؟
-2. ملک‌های «نمونه» را حذف و ملک‌های واقعی را با عکس بگذارید.
-3. واتساپ/تلگرام و شماره را در «تنظیمات» بدهید.
-4. حداقل ۱۰ سؤال برای دستیار بنویسید.
-5. روی یک گوشی واقعی (اندروید و آیفون) امتحان کنید.
-6. نام کاربری و رمز را فقط در یک مدیریت‌کننده‌ی رمز نگه دارید.
+**ربات‌ها (آزمایشی):** هر ۶ ساعت ملک‌های مشهد را از منبع‌های دارای اجازه جمع می‌کنند، ملک‌های حذف‌شده را بررسی می‌کنند، فایل‌های اضافه را پاک می‌کنند و به زبان ساده گزارش می‌دهند.
 
-## آزمایش‌ها (اختیاری)
-`python3 tests/bot_test.py` (ربات، ۲۱ بررسی) و `python3 tests/e2e_github.py مسیر/nikad-credentials.txt` (پنل کامل روی شبیه‌ساز گیت‌هاب؛ به Playwright و ffmpeg نیاز دارد).
+### چطور کار می‌کند
+۱. مدیر در `panel.html` تغییری می‌دهد.
+۲. پنل فرمان را در `inbox/` می‌گذارد.
+۳. ربات در GitHub Actions آن را بررسی، اعمال و منتشر می‌کند (معمولاً ۱ تا ۳ دقیقه).
 
-## منابع
-قواعد طراحی و حرکت: [unslop](https://github.com/heydamir/unslop) (CC BY 4.0)، [genjutsu](https://github.com/AThevon/genjutsu)، [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). فونت Vazirmatn (OFL).
+</div>
+
+### ساختار | Structure
+
+```
+core.py                 data rules
+bot/bot.py              panel command bot
+bot/collect_run.py      collector entry point
+bot/collector.py        source adapters
+bot/browser.py          Chrome mode
+bot/office.py           inspector, cleaner, guard, report
+collector.json          source list
+public/                 website and admin panel
+tools/                  CSP and credential generators
+tests/                  automated tests
+docs/                   design and collector guides
+.github/workflows/      nikad-bot.yml, nikad-collector.yml
+```
+
+<div dir="rtl">
+
+### راه‌اندازی اولیه
+۱. مخزن **عمومی** بسازید و همه‌ی فایل‌ها را با همین ساختار آپلود کنید.
+۲. در Settings ← Pages، مقدار Source را **GitHub Actions** بگذارید.
+۳. در Settings ← Actions ← General، گزینه‌ی **Read and write permissions** را فعال کنید.
+۴. نام کاربری و رمز بسازید و فایل خروجی را **هرگز** در مخزن نگذارید. فایل `public/auth.json` را commit کنید و اگر `public/vault.json` از قبل هست، پاکش کنید:
+
+</div>
+
+```bash
+python3 tools/make_credentials.py --out ../nikad-credentials.txt
+```
+
+<div dir="rtl">
+
+۵. یک توکن Fine-grained فقط برای همین مخزن با دسترسی **Contents: Read and write** بسازید.
+۶. وارد `panel.html` شوید و توکن را یک بار وارد کنید.
+
+### افزودن منبع
+فقط سایتی را در `collector.json` ثبت کنید که صاحبش اجازه داده باشد؛ اجازه باید نمایش و نگهداری نسخه‌ی سبک عکس‌ها را هم شامل شود. راهنما: [`docs/COLLECTOR.md`](docs/COLLECTOR.md). برای آزمایش منبع: Actions ← nikad-collector ← Run workflow با تیک «فقط آزمایش».
+
+ربات خودش را معرفی می‌کند، `robots.txt` را رعایت می‌کند و اگر سایت رد کند یا کپچا بدهد، متوقف می‌شود. هیچ ملکی بدون تأیید مدیر منتشر نمی‌شود.
+
+### امنیت
+- توکن با کلید ساخته‌شده از نام کاربری و رمز، رمزنگاری می‌شود (PBKDF2 و AES).
+- صفحه‌ها سیاست امنیت محتوا (CSP) دارند و ربات فایل‌ها را اعتبارسنجی می‌کند.
+- مخزن عمومی است: داده‌ها، پیشنهادهای تأییدنشده و تاریخچه برای همه قابل دیدن‌اند.
+- اگر رمز لو رفت: توکن را فوراً باطل کنید و مرحله‌ی ۴ را دوباره انجام دهید.
+
+### محدودیت‌ها
+- سقف حجم GitHub Pages حدود ۱ گیگابایت است و قوانینش استفاده برای کسب‌وکار تجاری را محدود می‌کند. برای بهره‌برداری واقعی، هاست مناسب لازم است.
+- فقط یک نام کاربری دارد و درخواست مشتری ذخیره نمی‌شود (ارسال با واتساپ یا تلگرام).
+- دسترسی از داخل ایران باید جداگانه آزمایش شود.
+
+</div>
+
+---
+
+## English
+
+### Features
+**Website:** property listings with filters, text search, an automated assistant, full-screen photo and floor plan viewer, video, and contact forms.
+
+**Admin panel:** manage listings, assistant answers and settings; upload progress with speed and time left; turn pasted ad text into a listing; bulk approve or reject suggestions.
+
+**Bots (experimental):** every 6 hours they collect Mashhad listings from permitted sources, check for removed listings, clean up unused files and write a plain-language report.
+
+### How it works
+1. The manager makes a change in `panel.html`.
+2. The panel writes a command to `inbox/`.
+3. A GitHub Actions bot validates, applies and deploys it (usually 1–3 minutes).
+
+### Setup
+1. Create a **public** repository and upload all files, keeping the folder structure.
+2. In Settings → Pages, set Source to **GitHub Actions**.
+3. In Settings → Actions → General, enable **Read and write permissions**.
+4. Generate login credentials with the command above. **Never** commit the output file. Commit `public/auth.json`, and delete `public/vault.json` if it exists.
+5. Create a fine-grained token for this repository only, with **Contents: Read and write**.
+6. Sign in at `panel.html` and enter the token once.
+
+### Adding a source
+Only add a site to `collector.json` if its owner has given permission, including showing its photos and keeping light copies of them. See [`docs/COLLECTOR.md`](docs/COLLECTOR.md). To test a source: Actions → nikad-collector → Run workflow with the test box ticked.
+
+The collector identifies itself, respects `robots.txt`, and stops when a site refuses it or shows a CAPTCHA. Nothing is published without the manager’s approval.
+
+### Security
+- The token is encrypted with a key derived from the username and password (PBKDF2 and AES).
+- Pages use a Content Security Policy, and the bot validates uploaded files.
+- The repository is public: data, unapproved suggestions and history are visible to anyone.
+- If credentials leak, revoke the token immediately and repeat step 4.
+
+### Limitations
+- GitHub Pages sites are limited to about 1 GB, and its terms restrict use for commercial business. Production use needs suitable hosting.
+- There is a single login, and customer requests are not stored (they go through WhatsApp or Telegram).
+- Access from inside Iran must be tested separately.
+
+---
+
+## Tests | آزمایش‌ها
+
+```bash
+python3 tests/bot_test.py
+python3 tests/collector_test.py                       # needs Playwright
+python3 tests/e2e_github.py path/to/credentials.txt   # needs Playwright and ffmpeg
+```
+
+## Credits
+
+[unslop](https://github.com/heydamir/unslop) (CC BY 4.0) • [genjutsu](https://github.com/AThevon/genjutsu) • [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) • Vazirmatn font (OFL)
