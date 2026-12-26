@@ -8,6 +8,7 @@ on:
       - 'public/**'
       - 'bot/**'
       - 'core.py'
+      - 'collector.json'
       - 'tools/**'
       - '.github/workflows/**'
   workflow_dispatch:
@@ -26,6 +27,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
       - name: سیاست امنیت محتوا برای صفحات
         run: python3 tools/csp.py public
       - name: ربات پایتون
