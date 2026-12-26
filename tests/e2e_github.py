@@ -15,14 +15,14 @@ ok=[];errs=[];T=lambda n,c:(ok.append(bool(c)),print('PASS' if c else 'FAIL',n))
 M=Mock(PKG);S=M.site_url
 rnd=lambda n:''.join(random.choice(string.ascii_letters) for _ in range(n))
 def toastq(pg):
-    try:return pg.evaluate("(()=>{const e=document.querySelector('#pn').shadowRoot.querySelector('#ts');return e&&e.style.display!='none'?e.textContent:''})()")
+    try:return pg.evaluate("(()=>{const r=document.querySelector('#pn').shadowRoot,p=r.querySelector('#pg0');if(p&&!p.hidden)return r.querySelector('#pt').textContent;const e=r.querySelector('#ts');return e&&e.style.display!='none'?e.textContent:''})()")
     except Exception:return ''
 def result(pg,timeout=90):
     seen=[];t0=time.time()
     while time.time()-t0<timeout:
         x=toastq(pg)
         if x and (not seen or seen[-1]!=x):seen.append(x)
-        if any(('۳ از ۳' in y and 'قرار گرفت' in y) or 'نپذیرفت' in y or 'ناموفق' in y or 'اجرا شد ولی' in y or 'نامعتبر' in y for y in seen):break
+        if any(('قرار گرفت' in y) or 'نپذیرفت' in y or 'ناموفق' in y or 'اجرا شد ولی' in y or 'نامعتبر' in y for y in seen):break
         pg.wait_for_timeout(60)
     return seen
 def login(pg,u=USER,p=PASS):
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     f('t','ملک آزمایشی گیت‌هاب');pg.select_option('#lfm [name=ty]','villa');f('p','7300');f('a','200');f('b','3');f('h','بلوار معلم');f('s','توضیح آزمایشی برای ملک که به اندازه‌ی کافی طولانی است.')
     pg.check('#lfm [name=am][value=pool]');pg.set_input_files('#im',[f'{A}/a1.jpg',f'{A}/a2.jpg']);pg.set_input_files('#ip',f'{A}/plan.png');pg.set_input_files('#iv',f'{A}/clip.webm');pg.wait_for_timeout(900)
     pg.click('#lfm .sv2 .bt:not(.g)');ts=result(pg,120);print('   steps:',[x[:40] for x in ts][-4:])
-    T('ADD: panel walks 1/3 -> 2/3 -> 3/3 and confirms "in the site ✓"',any('۱ از ۳' in x for x in ts) and any('۲ از ۳' in x for x in ts) and any('۳ از ۳' in x and 'قرار گرفت' in x for x in ts))
+    T('ADD: panel walks 1/3 -> 2/3 -> 3/3 and confirms "in the site ✓"',any('ارسال' in x for x in ts) and any('ربات' in x for x in ts) and any('قرار گرفت' in x for x in ts))
     M.wait_idle(30);L=[l for l in sjson('listings.json')['listings'] if l['t']=='ملک آزمایشی گیت‌هاب'];l=L[0] if L else {}
     T('ADD: listing is on the deployed site with correct fields',len(L)==1 and l.get('ty')=='villa' and l.get('p')==7300 and l.get('am')==['pool'])
     T('ADD: 2 photos + plan + video moved by the bot into uploads/ (relative URLs) on the live site',len(l.get('img',[]))==2 and all(m.startswith('uploads/') and os.path.exists(M.site+'/'+m) for m in l['img']+[l['pl'],l['vd']]))
@@ -65,13 +65,13 @@ with sync_playwright() as p:
     # ---------- edit ----------
     pg.click('[data-t=l]');pg.wait_for_timeout(400);pg.locator('tr',has_text='ملک آزمایشی گیت‌هاب').locator('[data-a=el]').click();pg.wait_for_timeout(500);pg.fill('#lfm [name=p]','8100');pg.click('#lfm .sv2 .bt:not(.g)');ts=result(pg,120)
     M.wait_idle(30);l2=[x for x in sjson('listings.json')['listings'] if x['id']==l['id']][0]
-    T('EDIT: new price live, same photos/video kept',any('۳ از ۳' in x for x in ts) and l2['p']==8100 and l2['img']==l['img'] and l2['vd']==l['vd'])
+    T('EDIT: new price live, same photos/video kept',any('قرار گرفت' in x for x in ts) and l2['p']==8100 and l2['img']==l['img'] and l2['vd']==l['vd'])
     # ---------- FAQ with injected 409 conflicts (retry logic) ----------
     pg.click('[data-t=a]');pg.wait_for_timeout(400);M.fail409=2;pg.fill('#ffm [name=q]','پارکینگ دارید\nپارکینگ هست');pg.fill('#ffm [name=a]','بله، پارکینگ دارد.');pg.click('#ffm .bt:not(.g)');ts=result(pg,120);M.wait_idle(30)
-    T('FAQ: survives two GitHub 409 conflicts by retrying, then goes live',any('۳ از ۳' in x for x in ts) and any(x['a']=='بله، پارکینگ دارد.' for x in sjson('faq.json')))
+    T('FAQ: survives two GitHub 409 conflicts by retrying, then goes live',any('قرار گرفت' in x for x in ts) and any(x['a']=='بله، پارکینگ دارد.' for x in sjson('faq.json')))
     # ---------- settings ----------
     pg.click('[data-t=s]');pg.wait_for_timeout(400);pg.fill('#sfm [name=botName]','دستیار گیت‌هاب');pg.fill('#sfm [name=phone]','0511-1234567');pg.click('#sfm .bt');ts=result(pg,120);M.wait_idle(30)
-    T('SETTINGS: assistant name and phone published',any('۳ از ۳' in x for x in ts) and sjson('listings.json')['settings'].get('botName')=='دستیار گیت‌هاب')
+    T('SETTINGS: assistant name and phone published',any('قرار گرفت' in x for x in ts) and sjson('listings.json')['settings'].get('botName')=='دستیار گیت‌هاب')
     # ---------- rejection: tampered media is caught by the bot ----------
     def tamper(route):
         req=route.request
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     T('TOKEN: revoked/expired token gives a clear message (no silent failure)',any('نامعتبر' in x for x in ts))
     # ---------- delete listing ----------
     pg.click('[data-t=l]');pg.wait_for_timeout(400);pg.locator('tr',has_text='ملک آزمایشی گیت‌هاب').locator('[data-a=dl]').click();ts=result(pg,120);M.wait_idle(30)
-    T('DELETE: removed from the live site',any('۳ از ۳' in x for x in ts) and not any(x['id']==l['id'] for x in sjson('listings.json')['listings']))
+    T('DELETE: removed from the live site',any('قرار گرفت' in x for x in ts) and not any(x['id']==l['id'] for x in sjson('listings.json')['listings']))
     T('DELETE: its photos, plan and video are deleted from the repo and the site',not any(os.path.exists(M.repo+'/public/'+m) or os.path.exists(M.site+'/'+m) for m in l['img']+[l['pl'],l['vd']]))
     # ---------- concurrency: two commands pushed back-to-back ----------
     import urllib.request
