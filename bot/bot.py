@@ -36,6 +36,15 @@ def adopt(ref):
 def handle(op,d,st):
     L,F=st['listings'],st['faq']
     S=st['sug']
+    if op=='batch':
+        ops=[o for o in (d.get('ops') if isinstance(d.get('ops'),list) else [])[:100] if isinstance(o,dict) and o.get('op') in('listing.save','listing.delete','faq.delete') and isinstance(o.get('d'),dict)]
+        if not ops:raise Reject('فرمان گروهی خالی است.')
+        bad=[]
+        for o in ops:
+            try:handle(o['op'],o['d'],st)
+            except Reject as e:bad.append(str(e))
+        if len(bad)==len(ops):raise Reject(bad[0])
+        return '%d مورد انجام شد'%(len(ops)-len(bad))+(' و %d مورد رد شد: %s'%(len(bad),bad[0]) if bad else '')
     if op=='suggest.bulk':
         ids={sstr(x,32) for x in (d.get('ids') or [])[:300]};pick=[x for x in S['items'] if x.get('id') in ids]
         S['items']=[x for x in S['items'] if x.get('id') not in ids]
