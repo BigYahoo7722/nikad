@@ -6,8 +6,16 @@ from urllib.parse import urljoin,urlsplit
 from core import mkL,magic_kind
 UA='NikadCollector/1.0 (+https://github.com/BigYahoo7722/nikad)'
 MINUTES=float(os.environ.get('NIKAD_MINUTES') or 100);DELAY=float(os.environ.get('NIKAD_DELAY') or 8)
+MAX_NEW=40
 PHONE=re.compile(r'(?:\+?98|0|۰)[\s\-]?[9۹5۵][\d۰-۹\s\-]{8,12}')
 class Stop(Exception):pass
+class _SameHost(urllib.request.HTTPRedirectHandler):
+    """ضد SSRF: هدایت فقط روی همان دامنه و بدون افت به http؛ پیش از فرستادن درخواست بررسی می‌شود."""
+    def redirect_request(s,req,fp,code,msg,hdrs,new):
+        a,b=urlsplit(req.full_url),urlsplit(new)
+        if b.netloc!=a.netloc or b.scheme not in('https',a.scheme):raise urllib.error.URLError('هدایت ناامن')
+        return super().redirect_request(req,fp,code,msg,hdrs,new)
+safe_open=urllib.request.build_opener(_SameHost).open
 class Web:
     def __init__(s,base):
         s.host=urlsplit(base).netloc;s.rp=urllib.robotparser.RobotFileParser()
@@ -16,7 +24,7 @@ class Web:
             if e.code!=404:raise Stop('robots.txt در دسترس نیست (%s)'%e.code)
             s.rp.parse([])
     def raw(s,url,limit):
-        with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':UA}),timeout=30) as r:
+        with safe_open(urllib.request.Request(url,headers={'User-Agent':UA}),timeout=30) as r:
             if urlsplit(r.url).netloc!=s.host:raise Stop('هدایت به دامنه‌ی دیگر')
             b=r.read(limit+1)
         if len(b)>limit:raise ValueError('بزرگ‌تر از حد مجاز')
@@ -63,7 +71,7 @@ def streamable(url,hosts):
     if not allowed(url,hosts) or re.search(r'[\s"\'<>\\`]',url) or len(url)>500:return False
     try:
         time.sleep(min(DELAY,1))
-        with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':UA,'Referer':SITE}),timeout=20) as r:
+        with safe_open(urllib.request.Request(url,headers={'User-Agent':UA,'Referer':SITE}),timeout=20) as r:
             if not allowed(r.url,hosts) or r.headers.get('Cross-Origin-Resource-Policy','').lower() in('same-origin','same-site'):return False
             return magic_kind(r.read(16)) in('jpg','png','webp')
     except Exception:return False

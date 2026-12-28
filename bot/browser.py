@@ -6,7 +6,7 @@ DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩يك','01234567890
 def norm(t):return str(t or '').translate(DIGITS).replace('٬','').replace(',','').replace('٫','.')
 def money(t):
     """متن قیمت ← میلیون تومان"""
-    t=norm(t);total=0
+    t=re.sub(r'(\d)/(\d)',r'\1.\2',norm(t));total=0
     for n,u in re.findall(r'([\d.]+)\s*(میلیارد|میلیون)',t):total+=float(n)*(1000 if u=='میلیارد' else 1)
     if total:return total
     m=re.search(r'\d{6,}',t);return int(m.group())/1e6 if m else 0

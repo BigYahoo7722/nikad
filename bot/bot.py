@@ -28,7 +28,7 @@ def adopt(ref):
     if not m:return None
     name=m.group(1)+'.'+m.group(2);dst=os.path.join(UP,name);src=os.path.join(IM,name)
     if os.path.isfile(dst):return ref
-    if not os.path.isfile(src):return None
+    if os.path.islink(src) or not os.path.isfile(src):return None
     size=os.path.getsize(src);head=open(src,'rb').read(16);kind=magic_kind(head);ext=m.group(2)
     if kind!=ext:raise Reject('فایل «%s» با پسوندش جور نیست یا معتبر نیست.'%name)
     if size>(MAX_VID if ext in('mp4','webm') else MAX_IMG):raise Reject('حجم فایل «%s» از حد مجاز بیشتر است.'%name)
@@ -40,7 +40,7 @@ def handle(op,d,st):
         ids={sstr(x,32) for x in (d.get('ids') or [])[:300]};pick=[x for x in S['items'] if x.get('id') in ids]
         S['items']=[x for x in S['items'] if x.get('id') not in ids]
         if d.get('publish'):
-            st['listings'][:0]=[{k:v for k,v in x.items() if k!='src'} for x in pick]
+            st['listings'][:0]=[{**{k:v for k,v in x.items() if k!='src'},'dt':str(__import__('datetime').date.today())} for x in pick]
         return '%d پیشنهاد %s'%(len(pick),'منتشر شد' if d.get('publish') else 'رد شد')
     if op=='suggest.dismiss':
         i=sstr(d.get('id'),32);S['items']=[x for x in S['items'] if x.get('id')!=i];return 'پیشنهاد رد شد'
@@ -52,6 +52,7 @@ def handle(op,d,st):
         if not l['t'] or not l['h']:raise Reject('عنوان و محله الزامی است.')
         l['img']=[x for x in (adopt(r) for r in l['img']) if x];l['pl']=adopt(l['pl']) or '' if l['pl'] else '';l['vd']=adopt(l['vd']) or '' if l['vd'] else ''
         k=next((n for n,x in enumerate(L) if str(x.get('id'))==i),-1)
+        l['dt']=L[k].get('dt','') if k>=0 else str(__import__('datetime').date.today())
         if k<0:
             if len(L)>=MAX_ITEMS:raise Reject('تعداد ملک‌ها به سقف رسیده است.')
             L.insert(0,l)

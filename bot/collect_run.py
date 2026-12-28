@@ -31,7 +31,7 @@ def main():
             with open(sp,'w',encoding='utf-8') as f:json.dump(st,f,ensure_ascii=False)
         save('collector-report.json',{'time':int(time.time()),'test':test,'added':0 if test else len(fresh),'sources':report})
         if '--git' not in sys.argv:break
-        files=['public/collector-report.json']+([] if test else ['public/suggestions.json','state/office.json','public/backup.json']+list({p for x in fresh for p in bks[x['id']].values()})+['public/'+i for x in fresh for i in x['img']])
+        files=['public/collector-report.json']+([] if test else ['public/suggestions.json','state/office.json','public/backup.json']+['public/'+f for f in {p for x in fresh for p in bks[x['id']].values()}|{i for x in fresh for i in x['img']} if not f.startswith('http')])
         git('add','--',*files);git('commit','-m','ربات جمع‌آور: گزارش و پیشنهادها')
         if git('push','origin','HEAD',check=False).returncode==0:break
         time.sleep(5*(attempt+1))
