@@ -16,7 +16,7 @@ def photo_hosts():
     return ''.join(' https://'+h for h in sorted(hs) if re.fullmatch(r'[A-Za-z0-9.\-]+(:\d+)?',h))
 def build(html,extra):
     hs=''.join(" 'sha256-%s'"%base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode() for m in re.findall(r'<script>([\s\S]*?)</script>',html))
-    return ("default-src 'none'; script-src 'self'%s; style-src 'self' 'unsafe-inline'; img-src 'self' data:%s; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com%s; object-src 'none'; base-uri 'none'; form-action 'self'"%(hs,photo_hosts(),(' '+extra) if extra else ''))
+    return ("default-src 'none'; script-src 'self'%s; style-src 'self' 'unsafe-inline'; img-src 'self' data:%s; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com%s; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"%(hs,photo_hosts(),(' '+extra) if extra else ''))
 def inject(path,extra=''):
     h=open(path,encoding='utf-8').read();h=re.sub(r'\n*<meta http-equiv="Content-Security-Policy"[^>]*>\n*','\n',h)
     tag='<meta http-equiv="Content-Security-Policy" content="%s">\n'%build(h,extra)
