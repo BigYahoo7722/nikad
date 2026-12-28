@@ -37,6 +37,7 @@ jobs:
         continue-on-error: true
         run: |
           set -e
+          [ -f public/fonts/Vazirmatn-Regular.woff2 ] && [ -f public/fonts/Vazirmatn-Bold.woff2 ] && exit 0
           mkdir -p public/fonts /tmp/vz
           (cd /tmp/vz && npm pack vazirmatn@33.0.3 --silent && tar xzf vazirmatn-33.0.3.tgz)
           cp /tmp/vz/package/fonts/webfonts/Vazirmatn-Regular.woff2 /tmp/vz/package/fonts/webfonts/Vazirmatn-Bold.woff2 /tmp/vz/package/OFL.txt public/fonts/
