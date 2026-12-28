@@ -85,7 +85,7 @@ let sp=0;if(u&&now-u.last<2500){const a=u.s[0],b=u.s[u.s.length-1];if(b[0]>a[0])
 $('#p1').textContent=fa(Math.floor(pc))+'٪ | '+mbs(sent)+' از '+mbs(tot)+' مگابایت';
 $('#p2').textContent=!u?'':u.at>=u.len?'ارسال شد؛ منتظر تأیید گیت‌هاب…':sp?'سرعت: '+mbs(sp)+' مگابایت بر ثانیه':now-u.last>=2500?'ارسال متوقف مانده؛ اینترنت را بررسی کنید':'اندازه‌گیری سرعت…';
 $('#p3').textContent=u?'این فایل: '+mbs(u.at)+' از '+mbs(u.len)+' (اصل فایل '+mbs(u.size)+') مگابایت':'';$('#p4').textContent=sp&&tot>sent?'باقی‌مانده‌ی ارسال: حدود '+sec((tot-sent)/sp):'زمان: '+all},
-finish(t,bad){clearInterval(this.iv);this.up=null;$('#pt').textContent=t;$('#pt').className=bad?'err':'ok';if(!bad)R.querySelectorAll('.ps span').forEach(s=>s.className='dn');$('#pbb').hidden=true;['#p1','#p2','#p4'].forEach(i=>$(i).textContent='');$('#p3').textContent='کل زمان: '+sec((Date.now()-this.t0)/1000);$('#p4').innerHTML='<button class="bt g s" data-a="px">بستن</button>'}};
+finish(t,bad){clearInterval(this.iv);this.up=null;$('#pt').textContent=t;$('#pt').className=bad?'err':'ok';if(!bad)R.querySelectorAll('.ps span').forEach(s=>s.className='dn');$('#pbb').hidden=true;['#p1','#p2','#p4'].forEach(i=>$(i).textContent='');$('#p3').textContent='کل زمان: '+sec((Date.now()-this.t0)/1000);$('#p4').innerHTML='<button class="bt g s" data-a="px">بستن</button>';clearTimeout(this.hide);if(!bad)this.hide=setTimeout(()=>{if(!BUSY)$('#pg0').hidden=true},6000)}};
 addEventListener('beforeunload',e=>{if(BUSY){e.preventDefault();e.returnValue=''}});
 // ---------- ارتباط با ربات ----------
 const api=(m,p,b)=>MODE=='local'?lapi(m,p,b):MODE=='gh'?gapi(m,p,b):sapi(m,p,b);
@@ -99,7 +99,7 @@ const toast=(t,bad,ms)=>{const e=$('#ts');e.textContent=t;e.style.background=bad
 async function verify(chk,r){try{return !!chk(await(await fetch('/api/public',{cache:'no-store'})).json(),r)}catch(e){return false}}
 const run=async(f,ok,chk)=>{if(BUSY){toast('کار قبلی هنوز تمام نشده است.',1);return false}BUSY=true;DIRTY=false;try{
 if(MODE=='gh'&&ok&&chk){PG.start();const r=await f();PG.step(2,'ربات پایتون در گیت‌هاب کار می‌کند…');await waitBot(r&&r._cmd);PG.step(3,'ربات اجرا کرد؛ منتظر انتشار سایت…');await refresh();
-const v=await waitLive(chk,r);PG.finish(v?ok+' و در سایت قرار گرفت ✓':'ربات اجرا کرد، ولی هنوز در سایت دیده نمی‌شود. چند دقیقه بعد صفحه را تازه کنید.',!v);return true}
+PG.finish(ok+' ✓ تا حدود یک دقیقه‌ی دیگر در سایت دیده می‌شود.');waitLive(chk,r).then(v=>{const m=v?ok+' و در سایت قرار گرفت ✓':'ربات اجرا کرد، ولی هنوز در سایت دیده نمی‌شود. چند دقیقه بعد صفحه را تازه کنید.';if(!BUSY&&!$('#pg0').hidden)PG.finish(m,!v);else toast(m,!v)});return true}
 if(!ok||!chk||MODE!='server'){const r=await f();if(ok)toast(ok);await refresh();return r}
 toast('۱ از ۳: ارسال فرمان به ربات…');const r=await f();toast('۲ از ۳: ربات اجرا کرد ✓');await new Promise(x=>setTimeout(x,450));await refresh();
 const v=await verify(chk,r);if(v&&!(r&&r._published===false))toast('۳ از ۳: '+ok+' و در سایت قرار گرفت ✓');else toast('اجرا شد ولی در سایت تأیید نشد. صفحه‌ی سایت را تازه کنید و دوباره بررسی کنید.',1);return true}catch(e){if(MODE=='gh'&&!$('#pg0').hidden)PG.finish(e.message,1);else toast(e.message,1,9000);return false}finally{BUSY=false}};
@@ -159,6 +159,7 @@ return{sug:G,rep:RP,office:OF,me:{u:'مدیر',role:'admin'},cfg:{maxVideoMB:25}
 if(p=='/admin/upload'){const mm=/^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(b.data||'');if(!mm)throw new Error('تصویر نامعتبر');const name=hex(12)+'.'+(mm[1]=='jpeg'?'jpg':mm[1]);PG.file(b.label||'عکس',mm[2].length,mm[2].length*.75);await ghPut('inbox/media/'+name,mm[2],'عکس',e=>PG.prog(e));PG.end();return{url:'uploads/'+name}}
 if(p=='/admin/listing'){const id=b.id||hex(6),c=await ghCmd('listing.save',{...b,id});return{id,t:String(b.t||'').trim(),p:b.p,h:String(b.h||'').trim(),img:(b.img||[]).map(u=>u.replace(/^\//,'')),pl:b.pl||'',vd:b.vd||'',_cmd:c}}
 if(x=p.match(/^\/admin\/listing\/(.+)$/))return{ok:1,_cmd:await ghCmd('listing.delete',{id:x[1]})};
+if(p=='/admin/batch')return{_cmd:await ghCmd('batch',b)};
 if(p=='/admin/faq'){const id=b.id||hex(6),q=(b.q||[]).map(s=>String(s).trim()).filter(Boolean).slice(0,12),a=String(b.a||'').trim();if(!q.length||!a)throw new Error('سؤال و پاسخ الزامی است.');return{id,q,a,_cmd:await ghCmd('faq.save',{id,q,a})}}
 if(x=p.match(/^\/admin\/faq\/(.+)$/))return{ok:1,_cmd:await ghCmd('faq.delete',{id:x[1]})};
 if(p=='/admin/suggest-bulk')return{ok:1,_cmd:await ghCmd('suggest.bulk',b)};
@@ -166,7 +167,7 @@ if(x=p.match(/^\/admin\/suggest\/(.+)$/))return{ok:1,_cmd:await ghCmd('suggest.d
 if(p=='/admin/settings')return{...b,_cmd:await ghCmd('settings.save',b)};
 throw new Error('این کار در حالت گیت‌هاب پشتیبانی نمی‌شود.')}
 async function waitBot(cid){const t0=Date.now();for(;;){let st=null;try{st=JSON.parse(await ghRaw('public/status.json')||'null')}catch(e){}const r=st&&st.results&&st.results[cid];if(r){if(!r.ok)throw new Error('ربات این فرمان را نپذیرفت: '+r.msg);return r}
-if(Date.now()-t0>420000)throw new Error('ربات در زمان انتظار جواب نداد. تب Actions مخزن را در گیت‌هاب نگاه کنید.');await sleep(CFG.poll||4000)}}
+if(Date.now()-t0>420000)throw new Error('ربات در زمان انتظار جواب نداد. تب Actions مخزن را در گیت‌هاب نگاه کنید.');await sleep(CFG.poll||2000)}}
 async function waitLive(chk,r){const t0=Date.now();for(;;){try{const[a,c]=await Promise.all([fetch('listings.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.json()),fetch('faq.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.json())]);if(chk({listings:a.listings||[],settings:a.settings||{},faq:c||[]},r))return true}catch(e){}
 if(Date.now()-t0>360000)return false;await sleep(CFG.poll||5000)}}
 const ghIdle=()=>{clearTimeout(GIDLE);if(GH)GIDLE=setTimeout(ghOut,1800000)};
@@ -201,9 +202,9 @@ return hd('سلام '+E(S.me.u))+`<p class="mu">خلاصه‌ی وضعیت سا�
 <section class="fs" data-tour="check"><h3>شروع کار</h3>${ck.map(x=>`<div class="ro"><span class="${x[0]?'ok':'wn'}">${x[0]?'انجام شد':'مانده'}</span><div><b>${x[1]}</b><p class="mu">${x[2]}</p></div>${x[0]?'':`<button class="bt g s" data-t="${x[3]}">برو</button>`}</div>`).join('')}</section>
 ${adm&&S.audit.length?`<h2>فعالیت‌های اخیر</h2>`+S.audit.slice(0,5).map(x=>`<div class="li sm"><span class="mu">${new Date(x.t).toLocaleString('fa-IR')}</span> | <b>${E(x.u)}</b> | ${E(x.a)} ${E(x.d)}</div>`).join(''):''}`}
 const miss=l=>{const m=[];if(!(l.img||[]).length)m.push('عکس');if((l.s||'').length<30)m.push('توضیحات');return m};
-function vL(){const L=S.listings;return hd('ملک‌ها',`<button class="bt" data-a="nl" data-tour="newl">ملک جدید</button>`)+(L.length?`<div class="tw" data-tour="tbl"><table>${L.map(l=>{const m=miss(l);return `<tr><td class="th">${(l.img||[])[0]?`<img src="${E(l.img[0])}" alt="">`:'<i></i>'}</td><td><b>${E(l.t)}</b>${l.demo?' <small class="mu">(نمونه)</small>':''}<div class="mu sm">${E(TY[l.ty]||'')}${l.ty?'، ':''}${E(l.h)}${m.length?` | <span class="wn">کم دارد: ${m.join('، ')}</span>`:''}</div></td><td>${l.d=='rent'?'رهن و اجاره':'خرید و فروش'}<div class="mu sm">${ST[l.st||'active']}</div></td><td>${prl(l)}</td><td class="ac"><button class="bt g s" data-a="el" data-i="${E(l.id)}">ویرایش</button> <button class="bt d s" data-a="dl" data-i="${E(l.id)}">حذف</button></td></tr>`}).join('')}</table></div>`:`<p class="mu" data-tour="tbl">هنوز ملکی ثبت نشده. با «ملک جدید» شروع کنید.</p>`)}
+function vL(){const L=S.listings;return hd('ملک‌ها',`<button class="bt" data-a="nl" data-tour="newl">ملک جدید</button>`)+qbox()+(L.length?`<div class="tw" data-tour="tbl"><table>${L.map(l=>{const m=miss(l);return `<tr><td class="th">${(l.img||[])[0]?`<img src="${E(l.img[0])}" alt="">`:'<i></i>'}</td><td><b>${E(l.t)}</b>${l.demo?' <small class="mu">(نمونه)</small>':''}<div class="mu sm">${E(TY[l.ty]||'')}${l.ty?'، ':''}${E(l.h)}${m.length?` | <span class="wn">کم دارد: ${m.join('، ')}</span>`:''}</div></td><td>${l.d=='rent'?'رهن و اجاره':'خرید و فروش'}<div class="mu sm">${ST[l.st||'active']}</div></td><td>${prl(l)}</td><td class="ac"><button class="bt g s" data-a="el" data-i="${E(l.id)}">ویرایش</button> <button class="bt d s" data-a="dl" data-i="${E(l.id)}">حذف</button></td></tr>`}).join('')}</table></div>`:`<p class="mu" data-tour="tbl">هنوز ملکی ثبت نشده. با «ملک جدید» شروع کنید.</p>`)}
 function vE(){const l=ed||{},n=(k,t,x='')=>lb(t,`<input name="${k}" type="number" min="0" value="${l[k]||''}" ${x}>`),ck=(k,t)=>`<label class="ck"><input type="checkbox" name="${k}" ${l[k]?'checked':''}> ${t}</label>`;
-return hd(l.id?'ویرایش ملک':'ملک جدید',`<button class="bt g" data-a="bk">بازگشت به فهرست</button>`)+`<form id="lfm" class="ed"><div>
+return hd(l.id?'ویرایش ملک':'ملک جدید',`<button class="bt g" data-a="bk">بازگشت به فهرست</button>`)+qbox()+`<form id="lfm" class="ed"><div>
 <section class="fs" data-tour="basic"><h3>مشخصات اصلی</h3><div class="fg">${lb('عنوان آگهی',`<input name="t" value="${E(l.t)}" required placeholder="مثلاً آپارتمان دو‌خوابه نوساز">`)}${lb('نوع ملک',`<select name="ty">${opt(TY,l.ty||'apartment')}</select>`)}${lb('نوع معامله',`<select name="d">${opt({sale:'خرید و فروش',rent:'رهن و اجاره'},l.d||'sale')}</select>`)}${lb('وضعیت',`<select name="st">${opt(ST,l.st||'active')}</select>`)}</div></section>
 <section class="fs" data-tour="price"><h3>قیمت</h3><div class="fg">${n('p','قیمت یا ودیعه (میلیون تومان)','required')}${n('r','اجاره‌ی ماهانه (میلیون تومان)')}${ck('ng','قابل مذاکره')}</div></section>
 <section class="fs" data-tour="facts"><h3>مشخصات ساختمان</h3><div class="fg">${n('a','متراژ')}${n('b','تعداد خواب')}${n('ba','تعداد سرویس بهداشتی')}${n('pk','تعداد پارکینگ')}${n('fl','طبقه')}${n('fs','تعداد کل طبقات')}${n('yr','سال ساخت (شمسی)','min="1300" max="1500"')}${lb('جهت',`<select name="dr">${opt(DR,l.dr,'نامشخص')}</select>`)}${lb('نوع سند',`<select name="dc">${opt(DC,l.dc,'نامشخص')}</select>`)}${ck('sr','انباری دارد')}${ck('el','آسانسور دارد')}</div>
@@ -212,7 +213,7 @@ return hd(l.id?'ویرایش ملک':'ملک جدید',`<button class="bt g" dat
 <section class="fs" data-tour="media"><h3>عکس‌ها</h3><p class="mu">اولین عکس «شاخص» است و روی کارت ملک در سایت دیده می‌شود. تا ۱۲ عکس.</p><div id="mg" class="mg"></div><label class="bt g s">افزودن عکس<input id="im" type="file" accept="image/*" multiple hidden></label></section>
 <section class="fs" data-tour="plan"><h3>پلان ساختمان</h3><div id="pg" class="mg"></div><label class="bt g s">انتخاب تصویر پلان<input id="ip" type="file" accept="image/*" hidden></label></section>
 <section class="fs" data-tour="video"><h3>ویدیو و تور مجازی</h3><div id="vg"></div>${lb('لینک تور مجازی یا ویدیوی آپارات (اختیاری، فقط https)',`<input name="tr" type="url" value="${E(l.tr)}" placeholder="https://">`)}</section>
-<div class="sv2" data-tour="save"><button class="bt">ذخیره و انتشار در سایت</button><button type="button" class="bt g" data-a="bk">انصراف</button></div></div>
+<div class="sv2" data-tour="save" style="flex-wrap:wrap"><button class="bt">${Q.length&&!l.id?'انتشار همه ('+fa(Q.length+1)+' ملک)':'ذخیره و انتشار در سایت'}</button>${MODE=='gh'&&!l.id?'<button type="button" class="bt" data-a="qa">➕ یک ملک دیگر هم اضافه کن</button>':''}<button type="button" class="bt g" data-a="bk">انصراف</button></div></div>
 <div class="pvw" data-tour="preview"><h3>پیش‌نمایش روی سایت</h3><div id="pv"></div><p class="mu sm" style="margin-top:8px">با تغییر فرم، همین کارت زنده عوض می‌شود.</p></div></form>`}
 function media(){const mg=$('#mg');if(!mg)return;
 mg.innerHTML=M.imgs.map((x,i)=>`<div class="mt"><img src="${E(x.tmp||x)}" alt="">${i==0?'<b class="cv">شاخص</b>':''}<div class="mb"><button type="button" data-a="mv" data-i="${i}" data-d="-1" aria-label="یک جا جلوتر">→</button><button type="button" data-a="mv" data-i="${i}" data-d="1" aria-label="یک جا عقب‌تر">←</button><button type="button" data-a="ri" data-i="${i}" aria-label="حذف عکس">×</button></div></div>`).join('')||'<p class="mu">هنوز عکسی نیست.</p>';
@@ -250,11 +251,30 @@ const fp=x=>[x.d,x.ty,x.p,x.r,x.a].join('|'),twin=x=>x.a&&x.p&&(S.listings||[]).
 const vI=()=>hd('ملک‌های پیشنهادی (آزمایشی)')+rep()+(S.office?`<section class="fs"><h3>دفتر کار ربات‌ها</h3>${S.office.staff.map(x=>`<p>${x[1]?'✅':'⚠️'} <b>${E(x[0])}</b>: ${E(x[2])}</p>`).join('')}</section>`:'')+`<section class="fs"><h3>ساخت ملک از متن آگهی</h3><p class="mu">متن آگهی‌ای را که اجازه‌ی انتشارش را دارید بچسبانید. فرم پر می‌شود؛ پیش از ذخیره بررسی کنید و عکس‌ها را اضافه کنید.</p><textarea id="ad" rows="6" aria-label="متن آگهی"></textarea><button class="bt" data-a="pa" style="margin-top:8px">پر کردن فرم</button></section>
 <h2>پیدا‌شده توسط ربات (${fa((S.sug||[]).length)})</h2>${(S.sug||[]).length?'<p><button class="bt g s" data-a="all">انتخاب همه</button> <button class="bt s" data-a="bp">انتشار انتخاب‌شده‌ها</button> <button class="bt d s" data-a="bx">رد انتخاب‌شده‌ها</button></p>':''}${(S.sug||[]).map(x=>`<div class="li"><label><input type="checkbox" class="sk" value="${E(x.id)}"> <b>${E(x.t)}</b></label>${twin(x)?' <span class="err">شاید تکراری است</span>':''}<p class="mu">${E(TY[x.ty]||'')}، ${E(x.h)} | ${fa(x.a||0)} متر | ${prl(x)} | ${fa((x.img||[]).length)} عکس | منبع: ${E(x.src)}</p><button class="bt s" data-a="sa" data-i="${E(x.id)}">بررسی و انتشار</button> <button class="bt d s" data-a="sx" data-i="${E(x.id)}">رد</button></div>`).join('')||'<p class="mu">موردی نیست. منبع‌ها در فایل collector.json تعریف می‌شوند (docs/COLLECTOR.md).</p>'}`;
 const openEd=(o,imgs)=>{tab='l';mode='edit';ed=o;M={imgs,plan:null,vid:null};render();DIRTY=true;host.scrollTo(0,0)};
+// ---------- صف افزودن چندتایی و کار گروهی ----------
+let Q=[];
+addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
+const readF=f=>{const fd=new FormData(f),b={};for(const k of['t','ty','d','st','h','ad','s','tr','dr','dc','p','r','a','b','ba','pk','fl','fs','yr'])b[k]=fd.get(k)||'';for(const k of['sr','el','ng'])b[k]=fd.has(k);b.am=fd.getAll('am');return b};
+const b64n=d=>d.length-d.indexOf(',')-1,size=m=>m.imgs.concat(m.plan||[]).reduce((t,x)=>t+(x.tmp?b64n(x.tmp):0),0)+(m.vid&&m.vid.file?Math.ceil(m.vid.file.size/3)*4:0);
+async function upM(m,tag=''){const up=async(x,label)=>x&&x.tmp?(await api('POST','/admin/upload',{data:x.tmp,label:label+tag})).url:x,img=[],n=m.imgs.filter(x=>x.tmp).length;let k=0;
+for(const x of m.imgs)img.push(await up(x,x.tmp?'عکس '+fa(++k)+' از '+fa(n):''));const pl=await up(m.plan,'پلان');let vd=m.vid;if(vd&&vd.file)vd=await upVideo(vd.file);return{img,pl:pl||'',vd:vd||''}}
+const qbox=()=>Q.length?`<section class="fs" id="qbox"><h3>صف انتشار: ${fa(Q.length)} ملک (هنوز منتشر نشده)</h3>${Q.map((q,i)=>`<p>${fa(i+1)}. <b>${E(q.b.t)}</b> <span class="mu">${E(q.b.h)}</span> <button type="button" class="bt g s" data-a="qe" data-i="${i}">ویرایش</button> <button type="button" class="bt d s" data-a="qd" data-i="${i}">برداشتن</button></p>`).join('')}<button type="button" class="bt" data-a="qp">انتشار همین ${fa(Q.length)} ملک</button></section>`:'';
+function addQ(){const f=R.querySelector('#lfm');if(!f.reportValidity())return false;if(Q.length>=19){toast('هر بار حداکثر ۲۰ ملک. اول صف را منتشر کنید.',1);return false}Q.push({b:readF(f),m:M});ed=null;M=newM();render();host.scrollTo(0,0);return true}
+function pubQ(items){const ids=[];return run(async()=>{PG.total=items.reduce((t,q)=>t+size(q.m),0);const ops=[];
+for(const[i,q]of items.entries()){const media=await upM(q.m,' (ملک '+fa(i+1)+')');q.id=q.id||hex(6);ids.push(q.id);ops.push({op:'listing.save',d:{...q.b,...media,img:media.img.map(u=>u.replace(/^\//,'')),id:q.id}})}
+const r=await api('POST','/admin/batch',{ops});mode='list';ed=null;M=newM();return r},fa(items.length)+' ملک ثبت شد',p=>{Q=[];return ids.every(i=>p.listings.some(l=>l.id==i))})}
+function bulk(ops,msg,chk){return run(()=>api('POST','/admin/batch',{ops}),msg,chk)}
+function bulkUI(){const rows=[...R.querySelectorAll('[data-a=dl],[data-a=df]')];if(!rows.length)return;
+for(const x of rows){const c=document.createElement('input');c.type='checkbox';c.dataset.ck=x.dataset.i;c.dataset.k=x.dataset.a=='dl'?'listing':'faq';c.setAttribute('aria-label','انتخاب');c.style.cssText='width:22px;height:22px;margin-inline-end:8px;vertical-align:middle';const tr=x.closest('tr');(tr?tr.cells[0]:x.parentNode).prepend(c)}R.querySelector('#mn').style.minWidth='0';
+const bar=document.createElement('div');bar.id='bulk';bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px';
+bar.innerHTML='<label class="ck"><input type="checkbox" data-all> انتخاب همه</label><b data-n></b><button type="button" class="bt d s" data-a="bd" disabled>حذف انتخاب‌شده‌ها</button>'+(tab=='l'?[['active','فعال شد'],['reserved','رزرو شد'],['sold','معامله شد']].map(x=>`<button type="button" class="bt g s" data-a="bs" data-d="${x[0]}" disabled>${x[1]}</button>`).join(''):'');
+const first=rows[0].closest('table,.tw,section,div');(first.closest('.tw')||first).before(bar)}
+const picked=()=>[...R.querySelectorAll('[data-ck]:checked')];
 function render(){const adm=S.me.role=='admin',loc=MODE=='local',lim=MODE!='server';
 $('#me').textContent=S.me.u;$('#lo').style.display=loc?'none':'';
 $('#tb').innerHTML=TABS.filter(t=>(!t[2]||adm)&&!(lim&&'dumg'.includes(t[0]))).map(t=>`<button class="nv${t[0]==tab?' on':''}" data-t="${t[0]}" data-tour="nav-${t[0]}">${t[1]}</button>`).join('');
 $('#mn').innerHTML=(loc?BN:MODE=='gh'?BG:'')+({o:vO,l:mode=='edit'?vE:vL,a:vA,s:vS,d:vD,u:vU,m:vM,g:vG,i:vI}[tab])();
-if(tab=='l'&&mode=='edit')media();$('#hb').hidden=false;setTimeout(autoTour,400)}
+if(tab=='l'&&mode=='edit')media();if(MODE=='gh')bulkUI();$('#hb').hidden=false;setTimeout(autoTour,400)}
 const go=t=>{DIRTY=BUSY;tab=t;mode='list';ed=null;M=newM();$('#hm').hidden=true;render();host.scrollTo(0,0)};
 // ---------- راهنمای تعاملی (تار + فلش + توضیح) ----------
 const TOURS={
@@ -295,6 +315,12 @@ R.addEventListener('keydown',()=>{if(GH)ghIdle()});
 R.addEventListener('click',e=>{if(GH)ghIdle();const el=e.target.closest('[data-a],[data-t]');if(!el)return;const t=el.dataset,i=t.i,id=x=>String(x.id)==String(i);
 if(t.t)return go(t.t);
 switch(t.a){
+case 'qa':if(addQ())toast('به صف اضافه شد؛ ملک بعدی را پر کنید ✓');break;
+case 'qd':Q.splice(+i,1);render();break;
+case 'qe':{const f=R.querySelector('#lfm'),q=Q[+i];if(f&&f.elements.t.value.trim()&&!addQ())break;Q.splice(Q.indexOf(q),1);ed={...q.b};M=q.m;mode='edit';render();host.scrollTo(0,0);break}
+case 'qp':if(!BUSY){const f=R.querySelector('#lfm');if(f&&!(ed&&ed.id)&&f.elements.t.value.trim()&&!addQ())break;pubQ([...Q])}break;
+case 'bd':{const c=picked(),ids=c.map(x=>x.dataset.ck),k=c[0]?.dataset.k;if(ids.length&&confirm(fa(ids.length)+' مورد حذف شود؟'))bulk(ids.map(id=>({op:k+'.delete',d:{id}})),fa(ids.length)+' مورد حذف شد',p=>ids.every(id=>!(k=='faq'?p.faq:p.listings).some(l=>String(l.id)==id)));break}
+case 'bs':{const st=t.d,ids=picked().map(x=>x.dataset.ck),ls=S.listings.filter(l=>ids.includes(String(l.id)));bulk(ls.map(l=>({op:'listing.save',d:{...l,st}})),fa(ls.length)+' ملک به‌روز شد',p=>ids.every(id=>p.listings.some(l=>String(l.id)==id&&l.st==st)));break}
 case 'nl':ed={};M=newM();mode='edit';render();host.scrollTo(0,0);break;
 case 'el':ed=S.listings.find(id);M={imgs:[...(ed.img||[])],plan:ed.pl||null,vid:ed.vd||null};mode='edit';render();host.scrollTo(0,0);break;
 case 'bk':mode='list';ed=null;M=newM();render();break;
@@ -328,6 +354,7 @@ media()}catch(x){toast(x.message,1)}inp.value=''});
 R.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#mn form'))DIRTY=true;
 if(e.target.closest&&e.target.closest('#lfm'))pvUpdate()});
 const rz=f=>new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no(new Error('تصویر نامعتبر'));fr.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>no(new Error('تصویر نامعتبر'));i.src=fr.result};fr.readAsDataURL(f)});
+R.addEventListener('change',e=>{const x=e.target;if(x.dataset.all!==undefined)R.querySelectorAll('[data-ck]').forEach(c=>c.checked=x.checked);else if(!x.dataset.ck)return;const n=picked().length;R.querySelector('#bulk [data-n]').textContent=n?fa(n)+' مورد':'';R.querySelectorAll('#bulk button').forEach(b=>b.disabled=!n)});
 R.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
 if(f.id=='lf'||f.id=='sf0'){const b=f.id=='lf'?['/login',{u:v.u.trim().toLowerCase(),p:v.p}]:['/setup',{t:v.t.trim(),u:v.u.trim().toLowerCase(),p:v.p}];
 return api('POST',b[0],b[1]).then(r=>{if(f.id=='sf0')NS=false;PRE=r.pre;lgv(r.step,r)}).catch(x=>$('#le').textContent=x.message)}
@@ -344,14 +371,12 @@ const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await cryp
 await ghPut('public/vault.json',b64(new TextEncoder().encode(JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)}))),'اتصال پنل به گیت‌هاب');await ghStart();toast('اتصال ساخته شد. بعد از انتشار سایت (چند دقیقه) از هر دستگاه با همان نام کاربری و رمز وارد شوید.',0,9000)}catch(x){GH=null;$('#le').textContent=x.message}})();
 if(f.id=='tf')return api('POST','/login2',{pre:PRE,code:v.code}).then(()=>{PRE=null;show(true);return refresh()}).catch(x=>{$('#le').textContent=x.message;if(/مهلت/.test(x.message))setTimeout(()=>lgv('login'),1500)});
 if(f.id=='pfm')return run(async()=>{await api('POST','/admin/password',v);f.reset()},'رمز عوض شد. سایر نشست‌های شما بسته شد.');
-if(f.id=='lfm'){const fd=new FormData(f),b={};for(const k of['t','ty','d','st','h','ad','s','tr','dr','dc','p','r','a','b','ba','pk','fl','fs','yr'])b[k]=fd.get(k)||'';for(const k of['sr','el','ng'])b[k]=fd.has(k);b.am=fd.getAll('am');
+if(f.id=='lfm'){const b=readF(f);
 if(BUSY)return toast('کار قبلی هنوز تمام نشده است.',1);
+if(MODE=='gh'&&Q.length&&!(ed&&ed.id))return pubQ([...Q,{b,m:M}]);
 const cur=ed||(ed={}),m=M,els=[...f.querySelectorAll('input,select,textarea,button')];if(MODE=='gh'&&!cur.id)cur.id=hex(6);els.forEach(x=>x.disabled=true);
-return run(async()=>{const urls=[],len=d=>d.length-d.indexOf(',')-1,n=m.imgs.filter(x=>x.tmp).length;let k=0;
-PG.total=m.imgs.concat(m.plan||[]).reduce((t,x)=>t+(x.tmp?len(x.tmp):0),0)+(m.vid&&m.vid.file?Math.ceil(m.vid.file.size/3)*4:0);
-for(const x of m.imgs)urls.push(x.tmp?(await api('POST','/admin/upload',{data:x.tmp,label:'عکس '+fa(++k)+' از '+fa(n)})).url:x);
-let pl=m.plan;if(pl&&pl.tmp)pl=(await api('POST','/admin/upload',{data:pl.tmp,label:'پلان'})).url;let vd=m.vid;if(vd&&vd.file)vd=await upVideo(vd.file);
-const r=await api('POST','/admin/listing',{...b,img:urls,pl:pl||'',vd:vd||'',id:cur.id,ft:!!cur.ft});if(ed===cur){mode='list';ed=null;M=newM()}return r},'ملک ذخیره شد',chkL).finally(()=>els.forEach(x=>x.disabled=false))}
+return run(async()=>{PG.total=size(m);const{img:urls,pl,vd}=await upM(m);
+const r=await api('POST','/admin/listing',{...b,img:urls,pl,vd,id:cur.id,ft:!!cur.ft});if(ed===cur){mode='list';ed=null;M=newM()}return r},'ملک ذخیره شد',chkL).finally(()=>els.forEach(x=>x.disabled=false))}
 if(f.id=='ffm'){if(BUSY)return toast('کار قبلی هنوز تمام نشده است.',1);const cur=ed||(ed={});if(MODE=='gh'&&!cur.id)cur.id=hex(6);return run(async()=>{const r=await api('POST','/admin/faq',{id:cur.id,q:v.q.split('\n'),a:v.a});if(ed===cur)ed=null;return r},'سؤال ذخیره شد',(p,r)=>p.faq.some(x=>x.id==r.id&&x.a==r.a&&JSON.stringify(x.q)==JSON.stringify(r.q)))}
 if(f.id=='sfm'&&v.wa)v.wa=v.wa.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'98');
 if(f.id=='sfm')return run(()=>api('POST','/admin/settings',v),'تنظیمات ذخیره شد',(p,r)=>Object.keys(v).every(k=>(p.settings[k]||'')==(k=='tg'?String(v[k]).trim().replace(/^@/,''):String(v[k]).trim()).slice(0,{phone:30,wa:20,tg:40,botName:40,welcome:600,fallback:600}[k])));
