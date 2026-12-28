@@ -22,7 +22,8 @@ def mkL(b,i,norm=lambda u:u):
 def media(l):return [x for x in (l.get('img') or [])+[l.get('pl'),l.get('vd')] if x]
 def faq_clean(b,i):
     q=[sstr(x,150) for x in (b.get('q') if isinstance(b.get('q'),list) else [])];q=[x for x in q if x][:12];a=sstr(b.get('a'),1000)
-    return {'id':i,'q':q,'a':a} if q and a else None
+    c=sstr(b.get('c'),30)
+    return {'id':i,'q':q,'a':a,**({'c':c} if c else {})} if q and a else None
 def settings_clean(b,cur):
     s=dict(cur)
     for k,l in SET_LENS.items():

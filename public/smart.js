@@ -47,9 +47,4 @@ if(!L.length&&C.length){near=true;const must=C.filter(c=>c.key=='d'||c.key=='cod
 const S={cheap:(a,b)=>(a.p||1e12)-(b.p||1e12),dear:(a,b)=>(b.p||0)-(a.p||0),big:(a,b)=>(b.a||0)-(a.a||0),new:(a,b)=>String(b.dt||'').localeCompare(a.dt||'')}[sort?.[0]];
 L=[...L].sort((a,b)=>(a.st=='sold')-(b.st=='sold')||(S?S(a,b):0));return{L,near,tags:[...C.map(c=>c.n),...(sort?[sort[1]]:[])]}}
 window.NKS=run;
-window.NKP=parse;window.NKN=N;window.NKH=HOODS;window.NKD=dist;
-const list=$('qk'),say2=(t,w)=>say(t,w);
-async function faq(){let F=FAQ;try{const r=await fetch('faq.json',{cache:'no-store'});if(r.ok)F=await r.json()}catch(e){}const seen=new Set;list.replaceChildren();
-for(const f of F){if(!f.q?.[0]||seen.has(f.a))continue;seen.add(f.a);const b=el('button','',f.q[0]);b.type='button';b.onclick=()=>{say2(f.q[0],'u');setTimeout(()=>say2(f.a,'b'),300)};list.append(b)}
-if(!list.children.length)list.append(el('p','','هنوز سؤالی ثبت نشده است.'))}
-$('bt').addEventListener('click',faq)})();
+window.NKP=parse;window.NKN=N;window.NKH=HOODS;window.NKD=dist;})();

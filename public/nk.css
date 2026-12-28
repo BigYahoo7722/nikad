@@ -41,3 +41,11 @@ html.lite .cr,html.lite .cr b,html.lite .cr s{animation:none}
 .snp{border:1px solid var(--st);background:#fff;border-radius:40px 40px 14px 14px;padding:16px 22px;margin-top:14px}.snp p{margin:6px 0 0;font-size:1.05rem}
 .pg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;font-weight:800;color:var(--tq2);font-size:1.3rem;margin:14px 0}#serp .pg button{width:36px;height:44px;border-radius:18px 18px 6px 6px;background:var(--st);font-size:1rem}#serp .pg .on{background:var(--sf)}
 .rel{display:flex;flex-wrap:wrap;gap:8px}.rel b{width:100%}#serp .rel button{background:#fff;border:1px solid var(--st);border-radius:20px;padding:7px 14px}
+#bot #qk{display:flex;flex-direction:column;gap:0;padding:0;max-height:none;height:46%;overflow:hidden;border-top:1px solid var(--st);background:var(--bg)}
+#bot #qk .tabs9{display:flex;gap:4px;overflow-x:auto;flex:none;padding:8px 10px 0;scrollbar-width:none}
+#bot #qk .tabs9 button{flex:none;width:auto;border:1px solid var(--st);border-bottom:0;border-radius:18px 18px 0 0;background:transparent;color:var(--mu);padding:9px 13px 7px;font-size:13px}
+#bot #qk .tabs9 [aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--sf)}
+#bot #qk .list9{overflow-y:auto;background:#fff;flex:1;padding:4px 12px}
+#bot #qk .list9 button{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--st);border-radius:0;background:none;color:var(--tx);padding:11px 2px;font-size:14px}
+#bot #qk .list9 button:hover{color:var(--tq2)}#bot #qk .list9 .done{color:var(--mu)}#bot #qk .list9 .done::after{content:" ✓";color:var(--tq)}
+#bot .nx{display:block;margin-top:8px;font:inherit;font-size:13px;border:1px solid var(--tq);border-radius:14px 14px 6px 6px;background:#fff;color:var(--tq2);padding:6px 12px;cursor:pointer}
