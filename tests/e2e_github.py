@@ -105,6 +105,21 @@ with sync_playwright() as p:
     # ---------- mobile ----------
     m=b.new_context(viewport={'width':390,'height':800}).new_page();m.on('pageerror',lambda e:errs.append(str(e)));m.goto(S+'/panel.html');m.wait_for_selector('#gl',timeout=10000)
     T('MOBILE: login screen fits a phone, no horizontal overflow',not m.evaluate("document.querySelector('#pn').scrollWidth>innerWidth+1") and m.is_visible('#gl'))
+    # ── چندتایی: صف افزودن، تغییر وضعیت و حذف گروهی
+    pg.bring_to_front();pg.reload();pg.wait_for_selector('#gl');login(pg)
+    M.wait_idle(30);pg.click('[data-t=l]');pg.click('[data-a=nl]');pg.wait_for_timeout(300);n0=len(sjson('listings.json')['listings'])
+    f('t','گروهی یک');f('p','100');f('h','معلم');pg.set_input_files('#im',f'{A}/a1.jpg');pg.wait_for_timeout(500);pg.click('[data-a=qa]')
+    f('t','گروهی دو');f('p','200');f('h','سجاد');pg.click('[data-a=qa]');f('t','گروهی سه');f('p','300');f('h','الهیه')
+    T('BULK: queue shows two waiting and submit counts three','۳' in pg.inner_text('#lfm .sv2 .bt >> nth=0'))
+    pg.click('#lfm .sv2 .bt >> nth=0');result(pg,120);M.wait_idle(30);L=sjson('listings.json')['listings'];new=[l for l in L if l['t'].startswith('گروهی')]
+    T('BULK ADD: one command publishes three listings with media',len(L)==n0+3 and len(new)==3 and any(l['img'] for l in new))
+    def pick():
+        pg.click('[data-t=l]');pg.wait_for_timeout(600)
+        for x in new[:2]:pg.check('[data-ck="%s"]'%x['id'])
+    pick();pg.click('[data-a=bs][data-d=sold]');result(pg,120);M.wait_idle(30)
+    T('BULK STATUS: two marked sold',sum(l['st']=='sold' for l in sjson('listings.json')['listings'] if l['t'].startswith('گروهی'))==2)
+    pick();pg.click('[data-a=bd]');result(pg,120);M.wait_idle(30)
+    T('BULK DELETE: two removed, the third stays',len(sjson('listings.json')['listings'])==n0+1)
     b.close()
 M.close()
 print('\nGITHUB E2E RESULT:',sum(ok),'/',len(ok),'| console errors:',errs)
