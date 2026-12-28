@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tWtfuCPBgf65LN53oNT6C/bu3Zledk5N0AJHr1W4qZU=' 'sha256-PwfftPrXJNsWrURsadlUHF1bOX3otjaGVtIyXCq0i10='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tWtfuCPBgf65LN53oNT6C/bu3Zledk5N0AJHr1W4qZU=' 'sha256-5rYR0Ep5eJn4u7JGICmWC2ubDfFPFEUHsKAeFQwf8G8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer"><script src="guard.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مشاور املاک نیکاد | خرید، فروش و رهن و اجاره در مشهد</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><script>(function(){var n=navigator,c=n.connection||{};if((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||c.saveData||/(^|-)2g$/.test(c.effectiveType||""))document.documentElement.className="lite"})()</script><meta name="theme-color" content="#0b2a30"><meta property="og:title" content="نیکاد | مشاور املاک مشهد"><meta property="og:locale" content="fa_IR"><meta name="description" content="نیکاد، مشاور املاک در ابتدای بلوار معلم مشهد، روبه‌روی پارک ملت. مشاوره‌ی حضوری برای خرید، فروش، رهن و اجاره و جستجوی ملک با توضیح ساده."><meta property="og:type" content="website"><meta property="og:description" content="مشاوره‌ی حضوری برای خرید، فروش، رهن و اجاره در بلوار معلم مشهد، روبه‌روی پارک ملت.">
@@ -94,9 +95,11 @@ html.lite *,html.lite *::before,html.lite *::after{animation:none!important;tran
 #bot{visibility:hidden;translate:0 105%;scale:.9;transform-origin:bottom;transition:translate .35s ease,scale .35s ease,visibility 0s .35s}#bot.show{visibility:visible;translate:0 0;scale:1;transition:translate .5s cubic-bezier(.25,1.35,.5,1),scale .5s}
 #bot header{display:flex;justify-content:space-between;align-items:center;gap:8px}#bx{width:38px;height:38px;border-radius:50%;border:0;background:#ffffff26;color:inherit;font-size:22px;cursor:pointer;flex:none}#ms{flex:1;overflow:auto;max-height:none}
 #qk{display:flex;gap:6px;overflow-x:auto;padding:8px 10px}#qk button{flex:none;border:1px solid var(--st);background:#fff;color:#12313a;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
-</style></head><body>
+</style><link rel="stylesheet" href="nk.css">
+</head><body>
+<script src="intro.js"></script>
 <header><div class="w"><a class="logo" href="#">نیکاد</a>
-<nav><a href="#list">ملک‌ها</a><a href="#fl">فایلینگ</a><a href="#sv">خدمات</a><a href="#ct">تماس</a></nav>
+<nav><a href="#list">فایلینگ</a><a href="#fl">سپردن ملک</a><a href="#sv">خدمات</a><a href="#ct">تماس</a></nav>
 <a class="btn g" id="hc" href="#ct">درخواست مشاوره</a></div></header>
 
 <main>
@@ -107,10 +110,8 @@ html.lite *,html.lite *::before,html.lite *::after{animation:none!important;tran
 
 </div><div class="arch rise" style="--i:2" aria-hidden="true"><i></i><svg viewBox="0 0 300 140"><path d="M0 140V90l60-30 50 24 60-44 70 40 60-20v80z" fill="#0b2a30" opacity=".5"/><path d="M60 140V96h60v44M150 140V84h90v56" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/></svg></div></div></div>
 
-<section id="list"><div class="w"><h2>ملک‌ها</h2>
-<div class="bar"><select id="fd" aria-label="نوع معامله"><option value="">همه معاملات</option><option value="sale">خرید و فروش</option><option value="rent">رهن و اجاره</option></select>
-<select id="ft" aria-label="نوع ملک"><option value="">همه ملک‌ها</option><option value="apartment">آپارتمان</option><option value="villa">ویلا</option><option value="land">زمین</option><option value="shop">مغازه</option><option value="office">دفتر</option></select>
-<select id="fb" aria-label="تعداد خواب"><option value="">همه</option><option>1</option><option>2</option><option>3</option><option>4</option></select><span id="fm" style="align-self:center;color:var(--mu)"></span></div>
+<section id="list"><div class="w"><h2>طاق‌یاب؛ فایلینگ نیکاد</h2>
+<div id="nkf" data-ty="<option value=&quot;&quot;>همه ملک‌ها</option><option value=&quot;apartment&quot;>آپارتمان</option><option value=&quot;villa&quot;>ویلا</option><option value=&quot;land&quot;>زمین</option><option value=&quot;shop&quot;>مغازه</option><option value=&quot;office&quot;>دفتر</option>"></div><span id="fm" hidden></span>
 <div class="gr" id="cards"></div></div></section>
 
 <section id="fl"><div class="w"><h2>فایلینگ نیکاد</h2><p>فایل بسپارید، فایل سفارش دهید یا با کد فایل مستقیم سراغ ملک بروید.</p>
@@ -140,7 +141,7 @@ html.lite *,html.lite *::before,html.lite *::after{animation:none!important;tran
 
 <button id="bt" type="button" aria-expanded="false" aria-controls="bot"><span class="cr" aria-hidden="true"><i></i><i></i></span><span id="bn">دستیار نیکاد</span></button>
 <div id="bot" role="dialog" aria-label="دستیار هوشمند نیکاد"><header><span>دستیار هوشمند نیکاد (هوش مصنوعی نیست، پاسخ‌گوی خودکار)</span><button type="button" id="bx" aria-label="بستن دستیار">×</button></header><div id="ms" aria-live="polite"></div>
-<div id="qk"><button>آپارتمان برای خرید</button><button>رهن و اجاره</button><button>می‌خواهم ملک بسپارم</button><button>ساعت کاری</button></div><form id="bf"><input id="bi" aria-label="پیام" placeholder="سؤال یا خواسته‌تان را بنویسید"><button class="btn">ارسال</button></form></div>
+<div id="qk" aria-label="سؤال‌های آماده"></div></div>
 
 <script>
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const $=s=>document.querySelector(s),fa=n=>(+n).toLocaleString('fa-IR');
@@ -166,7 +167,7 @@ const norm=s=>en(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N
 const bgm=s=>{const a=s.replace(/ /g,''),m=new Map();for(let i=0;i<a.length-1;i++){const k=a.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};
 const dice=(x,y)=>{let n=0,a=0,b=0;x.forEach(v=>a+=v);y.forEach(v=>b+=v);x.forEach((v,k)=>{if(y.has(k))n+=Math.min(v,y.get(k))});return a+b?2*n/(a+b):0};
 function best(q){const nq=norm(q),bq=bgm(nq);let b={s:0};for(const f of FAQ)for(const v of f.q||[]){const nv=norm(v);let s=dice(bq,bgm(nv));if(nv.length>=4&&nq.includes(nv))s=Math.max(s,.9);if(s>b.s)b={s,f,v}}return b}
-function parse(q){q=en(q);const f={};
+function parse(q){q=en(q).replace(/(\d)\/(\d)/g,'$1.$2');const f={};
 if(/اجاره|رهن|ودیعه/.test(q))f.d='rent';else if(/خرید|فروش|بخر/.test(q))f.d='sale';
 let m=q.match(/(\d)\s*خواب/);if(m)f.b=+m[1];else{m=q.match(/(یک|دو|سه|چهار)\s*خواب/);if(m)f.b={'یک':1,'دو':2,'سه':3,'چهار':4}[m[1]]}
 m=q.match(/(\d+(?:\.\d+)?)\s*(میلیارد|میلیون)/);if(m)f.p=+m[1]*(m[2]=='میلیارد'?1000:1);
@@ -186,9 +187,9 @@ function lead(t,n,p){const s=D.settings||{};
 if(API){post('/api/lead',{n,p,t});return 'درخواست ثبت شد. مشاور با شما تماس می‌گیرد.'}
 const x=encodeURIComponent(`درخواست از سایت نیکاد\nنام: ${n}\nتلفن: ${p}\n${t}`);
 const w=waN(s.wa);if(w){window.open(`https://wa.me/${w}?text=${x}`,'_blank','noopener');return 'پیام در واتساپ آماده شد. برای ثبت درخواست، دکمه‌ی ارسال را بزنید.'}
-if(s.tg){navigator.clipboard&&navigator.clipboard.writeText(decodeURIComponent(x)).catch(()=>{});window.open(`https://t.me/${s.tg}`,'_blank','noopener');return 'تلگرام باز شد. متن درخواست را بچسبانید و بفرستید (اگر کپی نشد، خودتان بنویسید).'}return ''}
+if(s.tg){navigator.clipboard&&navigator.clipboard.writeText(decodeURIComponent(x)).catch(()=>{});window.open(`https://t.me/${esc(s.tg)}`,'_blank','noopener');return 'تلگرام باز شد. متن درخواست را بچسبانید و بفرستید (اگر کپی نشد، خودتان بنویسید).'}return ''}
 const waN=v=>en(String(v||'')).replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'98');
-function chan(){const s=D.settings;let h='';if(s.phone)h+=`<a class="btn" href="tel:${s.phone}">تماس: ${s.phone}</a> `;if(waN(s.wa))h+=`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${waN(s.wa)}">واتساپ</a> `;if(s.tg)h+=`<a class="btn" target="_blank" rel="noopener" href="https://t.me/${s.tg}">تلگرام</a>`;$('#cl').innerHTML=h;const live=API||waN(s.wa)||s.tg;for(const id of['#cf','#df','#sf','#rq']){const f=$(id);f.querySelectorAll('input,textarea,button.g').forEach(x=>x.hidden=!live);f.querySelector('small').textContent=live?'':(s.phone?'برای درخواست، با شماره‌ی '+s.phone+' تماس بگیرید.':'برای درخواست، حضوری به دفتر نیکاد مراجعه کنید.')};if(!live)$('#rq').querySelectorAll('[name=h],[name=p]').forEach(x=>x.hidden=false);const bn=s.botName||'دستیار نیکاد';$('#bn').textContent=bn;$('#bot header span').textContent=bn+' (پاسخ‌گوی خودکار)';
+function chan(){const s=D.settings;let h='';if(s.phone)h+=`<a class="btn" href="tel:${esc(en(s.phone))}">تماس: ${esc(s.phone)}</a> `;if(waN(s.wa))h+=`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${waN(s.wa)}">واتساپ</a> `;if(s.tg)h+=`<a class="btn" target="_blank" rel="noopener" href="https://t.me/${esc(s.tg)}">تلگرام</a>`;$('#cl').innerHTML=h;const live=API||waN(s.wa)||s.tg;for(const id of['#cf','#df','#sf','#rq']){const f=$(id);f.querySelectorAll('input,textarea,button.g').forEach(x=>x.hidden=!live);f.querySelector('small').textContent=live?'':(s.phone?'برای درخواست، با شماره‌ی '+s.phone+' تماس بگیرید.':'برای درخواست، حضوری به دفتر نیکاد مراجعه کنید.')};if(!live)$('#rq').querySelectorAll('[name=h],[name=p]').forEach(x=>x.hidden=false);const bn=s.botName||'دستیار نیکاد';$('#bn').textContent=bn;$('#bot header span').textContent=bn+' (پاسخ‌گوی خودکار)';
 const hc=$('#hc');if(s.phone){hc.href='tel:'+s.phone;hc.textContent='تماس با نیکاد'}}
 function status(){const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());
 const h=+t[0].value+ +t[2].value/60,o=(h>=9&&h<14)||(h>=17&&h<22),e=$('#os');e.className='st '+(o?'on':'off');e.textContent=o?'اکنون باز است':'اکنون بسته است'}
@@ -211,11 +212,10 @@ function rerender(){apply();chan()}
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)showL(D.listings.find(l=>l.id==c.dataset.id));
 const q=e.target.dataset.q;if(q){$('#q').value=q;$('#hs').requestSubmit()}});
 $('#hs').onsubmit=e=>{e.preventDefault();const f=parse($('#q').value);vt(()=>cards(flt(f)));$('#fm').textContent='';location.hash='list'};
-$('#fd').onchange=$('#fb').onchange=$('#ft').onchange=apply;
+;
 $('#df').onsubmit=e=>{e.preventDefault();const f=e.target;$('#dc').textContent=lead('ملک: '+f.dataset.t,f.n.value,f.p.value)||'ثبت آنلاین هنوز فعال نیست. لطفاً حضوری مراجعه کنید.';f.reset()};
 $('#cf').onsubmit=e=>{e.preventDefault();const f=e.target;$('#cm').textContent=lead(f.m.value||'درخواست مشاوره',f.n.value,f.p.value)||'ثبت آنلاین هنوز فعال نیست. لطفاً حضوری مراجعه کنید.';f.reset()};
 $('#bt').onclick=()=>{const b=$('#bot');b.classList.toggle('show');$('#bt').setAttribute('aria-expanded',b.classList.contains('show'));if(!$('#ms').children.length)say(D.settings.welcome||'سلام، چه ملکی می‌خواهید؟','b')};
-$('#bf').onsubmit=e=>{e.preventDefault();const v=$('#bi').value.trim();if(!v)return;say(v,'u');$('#bi').value='';setTimeout(()=>say(reply(v),'b'),350)};
 // فایلینگ
 const code=id=>'NK-'+(1000+[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))%9000,7));
 let fav=[];try{fav=JSON.parse(localStorage.getItem('nk_fav'))||[]}catch(e){}
@@ -234,7 +234,6 @@ const shut=()=>{$('#bot').classList.remove('show');$('#bt').setAttribute('aria-e
 $('#bx').onclick=()=>{shut();$('#bt').focus()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#bot,#bt'))shut()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
-$('#qk').onclick=e=>{if(e.target.tagName!='BUTTON')return;if(e.target.textContent.includes('بسپارم')){shut();tab('sf');location.hash='fl';return}$('#bi').value=e.target.textContent;$('#bf').requestSubmit()};
 addEventListener('pointermove',e=>{const r=$('#bt').getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-30,d=Math.hypot(x,y)||1;$('#bt').style.setProperty('--ex',(x/d*2.5)+'px');$('#bt').style.setProperty('--ey',(y/d*2.5)+'px')},{passive:true});
 window.NKR=()=>load().then(rerender);
 function pn(){if(location.hash=='#panel'){if(window.NKP)NKP.open();else{const e=document.createElement('script');e.src='panel.js';e.onload=()=>NKP.open();document.head.append(e)}}else if(window.NKP&&NKP.on){NKP.close();NKR()}}
@@ -253,4 +252,7 @@ $('#lb').addEventListener('keydown',e=>{if(e.key=='ArrowLeft'){e.preventDefault(
 $('#dm').addEventListener('click',e=>{if(e.target!==$('#dm'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('#dm').close()});
 $('#dm').addEventListener('close',()=>{const v=$('#dd video');v&&v.pause()});addEventListener('hashchange',pn);let kc=0,kt;$('#sc').onclick=()=>{kc++;clearTimeout(kt);kt=setTimeout(()=>kc=0,1500);if(kc>=5){kc=0;location.hash='panel'}};
 load().then(()=>{pn();rerender();status();setInterval(status,6e4);if(D.listings.some(l=>l.demo))$('#dn').textContent='| اطلاعات ملک‌ها نمونه‌ی آزمایشی است'});
-</script></body></html>
+</script><script src="nk.js"></script>
+<script src="smart.js"></script>
+<script src="engine.js"></script>
+</body></html>
