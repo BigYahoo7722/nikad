@@ -11,7 +11,7 @@ new MutationObserver(draw).observe(d,{attributes:true,attributeFilter:['open']})
 const dm=$('dm');dm.classList.add('arched','wood');arch(dm,'wood');
 const d=el('dialog','arched stone');d.id='rq9';const box=el('div','sh');d.append(box);document.body.append(d);arch(d,'stone');
 let relay='',listing='',busy=false;
-fetch('relay.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(/^https:\/\/[\w.-]+$/.test(j.url))relay=j.url}).catch(()=>{});
+fetch('relay.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(j.url))relay=j.url}).catch(()=>{});
 addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 const view=(title,...nodes)=>box.replaceChildren(el('h3','',title),...nodes,btn('cl','بستن',()=>{if(!busy)d.close()}));
@@ -25,20 +25,25 @@ function form(){const f=el('form');f.innerHTML='<input name="name" placeholder="
 const pick=f.querySelector('[type=file]'),th=f.querySelector('.th9'),files=[];
 pick.onchange=()=>{for(const x of pick.files)if(files.length<5&&x.type.startsWith('image/'))files.push(x);pick.value='';show()};
 const show=()=>th.replaceChildren(...files.map((x,i)=>btn('',`${x.name.slice(-18)} ×`,()=>{files.splice(i,1);show()})));
-f.onsubmit=e=>{e.preventDefault();send(new FormData(f),files,f)};view('درخواست آنلاین',f)}
-const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=el('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))};
-async function send(data,files,f){if(busy)return;busy=true;const t0=Date.now();
-const steps=['آماده‌سازی عکس‌ها','آپلود','تحویل به مشاوران'].map(x=>el('li','',x)),ol=el('ol','st9'),bar=el('progress'),info=el('p','mu9'),warn=el('p','warn9','تا پایان کار صفحه را نبندید.');bar.max=100;bar.value=0;ol.append(...steps);view('در حال ارسال…',ol,bar,info,warn);
-const step=i=>steps.forEach((s,n)=>s.className=n<i?'done':n==i?'now':'');
-const fail=msg=>{busy=false;info.textContent=msg;info.className='warn9';warn.textContent='';bar.remove();info.after(btn('go9','برگشت به فرم',()=>view('درخواست آنلاین',f)))};
-try{step(0);data.delete('photo');for(const[i,x]of files.entries()){info.textContent=`عکس ${fa(i+1)} از ${fa(files.length)}`;data.append('photo',await shrink(x),'p.jpg')}}catch(e){return fail('یکی از عکس‌ها خوانده نشد.')}
-data.set('listing',listing);const x=new XMLHttpRequest;x.open('POST',relay+'/request');x.timeout=90000;step(1);
-x.upload.onprogress=e=>{if(!e.lengthComputable)return;bar.value=e.loaded/e.total*100;info.textContent=`${fa(Math.round(bar.value))}٪ — ${fa(e.loaded/1024)} از ${fa(e.total/1024)} کیلوبایت — ${fa((Date.now()-t0)/1000)} ثانیه`};
-x.upload.onload=()=>{step(2);bar.removeAttribute('value');info.textContent='آپلود کامل شد؛ در حال فرستادن به گروه مشاوران…'};
-x.onerror=x.ontimeout=()=>fail('ارتباط برقرار نشد. اگر فیلترشکن خاموش است روشنش کنید یا تلفنی تماس بگیرید.');
-x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}if(!r.ok)return fail(r.error||'ارسال ناموفق بود.');busy=false;step(3);
-view('درخواست شما رسید ✓',el('p','',`کد پیگیری: ${r.code}`),el('p','mu9',`در ${fa((Date.now()-t0)/1000)} ثانیه به مشاوران تحویل شد. حالا می‌توانید صفحه را ببندید؛ با شما تماس می‌گیریم.`))};
-x.send(data)}
+chal=challenge();f.onsubmit=e=>{e.preventDefault();send(new FormData(f),files,f)};view('درخواست آنلاین',f)}
+const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,1280/Math.max(b.width,b.height)),c=el('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.72))};
+let chal;
+// هر درخواست به گوگل «ساده» است (بدون preflight) و پاسخ ۶۰ ثانیه مهلت دارد
+const call=async(body)=>(await fetch(relay+(body?'':'?c=1'),body?{method:'POST',body:JSON.stringify(body),signal:AbortSignal.timeout(60000)}:{signal:AbortSignal.timeout(30000)})).json();
+const challenge=()=>call().then(j=>({...j,at:Date.now()})).catch(()=>null);
+async function solve({c,bits}){const t=new TextEncoder;for(let n=0;;n++){const h=await crypto.subtle.digest('SHA-256',t.encode(c+':'+n));if(new DataView(h).getUint32(0)>>>(32-bits)===0)return n}}
+const b64=blob=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});
+async function send(data,files,f){if(busy)return;busy=true;const t0=Date.now(),sec=()=>fa((Date.now()-t0)/1000)+' ثانیه';
+const steps=['آماده‌سازی عکس‌ها','بررسی امنیتی','ثبت درخواست برای مشاوران','ارسال عکس‌ها'].map(x=>el('li','',x)),ol=el('ol','st9'),bar=el('progress'),info=el('p','mu9'),warn=el('p','warn9','تا پایان کار صفحه را نبندید.');bar.max=100;bar.value=0;ol.append(...steps);view('در حال ارسال…',ol,bar,info,warn);
+const step=(i,pc,text)=>{steps.forEach((s,n)=>s.className=n<i?'done':n==i?'now':'');bar.value=pc;info.textContent=`${fa(Math.round(pc))}٪ — ${text}`};
+const fail=msg=>{busy=false;info.textContent=msg;info.className='warn9';warn.textContent='';bar.remove();chal=challenge();info.after(btn('go9','برگشت به فرم',()=>view('درخواست آنلاین',f)))};
+try{const pics=[];for(const[i,x]of files.entries()){step(0,i/files.length*20,`عکس ${fa(i+1)} از ${fa(files.length)}`);pics.push(await b64(await shrink(x)))}
+step(1,25,'در حال تأیید امن بودن ارسال');let ch=await chal;if(!ch||Date.now()-ch.at>15e5)ch=await challenge();if(!ch)throw 0;
+const nonce=await solve(ch);if(Date.now()-ch.at<3500)await new Promise(r=>setTimeout(r,3500-(Date.now()-ch.at)));
+step(2,40,'در حال ثبت');const r=await call({c:ch.c,nonce,name:data.get('name'),phone:data.get('phone'),note:data.get('note'),web:data.get('web'),listing,photos:pics.length});if(!r.ok)return fail(r.error||'ارسال ناموفق بود.');
+let lost=0;for(const[i,p]of pics.entries()){step(3,50+i/pics.length*50,`عکس ${fa(i+1)} از ${fa(pics.length)} — ${fa(p.length*.75/1024)} کیلوبایت — ${sec()}`);try{if(!(await call({type:'photo',ticket:r.ticket,i:i+1,data:p})).ok)lost++}catch(e){lost++}}
+busy=false;view('درخواست شما رسید ✓',el('p','',`کد پیگیری: ${r.code}`),el('p','mu9',`در ${sec()} به مشاوران تحویل شد.${lost?` ${fa(lost)} عکس نرسید؛ مشاور از شما می‌گیرد.`:''} حالا می‌توانید صفحه را ببندید؛ با شما تماس می‌گیریم.`))
+}catch(e){fail('ارتباط برقرار نشد. فیلترشکن را روشن یا خاموش کنید و دوباره امتحان کنید، یا تلفنی تماس بگیرید.')}}
 const open=l=>{listing=l;choose();if(!d.open)d.showModal()};
 const want=btn('btn want9','این ملک را می‌خواهم',()=>{const t=$('dt').textContent,c=$('fc')?.textContent||'';open(`${t} — ${c}`)});$('df').before(want);
 document.addEventListener('click',e=>{const a=e.target.closest('header a.btn,#ct .want9');if(a){e.preventDefault();e.stopPropagation();open('')}},true);

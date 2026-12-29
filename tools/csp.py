@@ -18,7 +18,7 @@ def relay():
     """فقط همان نشانی واسط تلگرام در connect-src"""
     try:
         u=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'public','relay.json'),encoding='utf-8'))['url']
-        return ' '+u if re.fullmatch(r'https://[a-z0-9.-]+\.workers\.dev',u) else ''
+        return ' https://script.google.com https://script.googleusercontent.com' if re.fullmatch(r'https://script\.google\.com/macros/s/[\w-]+/exec',u) else ''
     except Exception:return ''
 def build(html,extra):
     hs=''.join(" 'sha256-%s'"%base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode() for m in re.findall(r'<script>([\s\S]*?)</script>',html))
