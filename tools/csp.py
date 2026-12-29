@@ -14,15 +14,9 @@ def photo_hosts():
         if str(s.get('permission','')).strip():
             hs.add(urlsplit(s.get('url') or s.get('list') or (s.get('urls') or [''])[0]).netloc);hs.update(s.get('image_hosts',[]))
     return ''.join(' https://'+h for h in sorted(hs) if re.fullmatch(r'[A-Za-z0-9.\-]+(:\d+)?',h))
-def relay():
-    """فقط همان نشانی واسط تلگرام در connect-src"""
-    try:
-        u=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'public','relay.json'),encoding='utf-8'))['url']
-        return ' https://script.google.com https://script.googleusercontent.com' if re.fullmatch(r'https://script\.google\.com/macros/s/[\w-]+/exec',u) else ''
-    except Exception:return ''
 def build(html,extra):
     hs=''.join(" 'sha256-%s'"%base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode() for m in re.findall(r'<script>([\s\S]*?)</script>',html))
-    return ("default-src 'none'; script-src 'self'%s; style-src 'self' 'unsafe-inline'; img-src 'self' data:%s; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com%s%s; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"%(hs,photo_hosts(),(' '+extra) if extra else '',relay()))
+    return ("default-src 'none'; script-src 'self'%s; style-src 'self' 'unsafe-inline'; img-src 'self' data:%s; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com%s; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"%(hs,photo_hosts(),(' '+extra) if extra else ''))
 def inject(path,extra=''):
     h=open(path,encoding='utf-8').read();h=re.sub(r'\n*<meta http-equiv="Content-Security-Policy"[^>]*>\n*','\n',h)
     tag='<meta http-equiv="Content-Security-Policy" content="%s">\n'%build(h,extra)

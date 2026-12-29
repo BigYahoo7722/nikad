@@ -124,6 +124,11 @@ with sync_playwright() as p:
     pg.wait_for_timeout(6500);pg.click('[data-t=a]');pg.wait_for_timeout(600);pg.select_option('#ffm [name=c]','خرید')
     pg.fill('#ffm [name=q]','آزمون دسته');pg.fill('#ffm [name=a]','پاسخ');pg.click('#ffm .bt');result(pg,120);M.wait_idle(30)
     T('FAQ CATEGORY: chosen category is saved by the bot',[x.get('c') for x in sjson('faq.json') if x['q'][0]=='آزمون دسته']==['خرید'])
+    # ── شماره‌های تماس «درخواست بازدید» از پنل
+    pg.wait_for_timeout(6500);pg.click('[data-t=s]');pg.wait_for_timeout(600);pg.fill('#sfm [name=phones]','مشاور یک: 09151234567\nمشاور دو: 05137654321')
+    pg.click('#sfm button.bt >> nth=-1');result(pg,120);M.wait_idle(30)
+    got=sjson('listings.json')['settings'].get('phones','')
+    T('CONTACTS: phone list edited in the panel is saved',got.split()==['مشاور','یک:','09151234567','مشاور','دو:','05137654321'])
     b.close()
 M.close()
 print('\nGITHUB E2E RESULT:',sum(ok),'/',len(ok),'| console errors:',errs)
