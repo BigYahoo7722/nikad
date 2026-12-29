@@ -1,1 +1,0 @@
-{"id": "badc0de00001", "op": "batch", "data": {"ops": [{"op": "settings.save", "d": {"phone": "0000"}}, {"op": "vault.delete", "d": {"id": "../../core.py"}}]}}
