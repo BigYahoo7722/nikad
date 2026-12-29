@@ -160,7 +160,7 @@ if(p=='/admin/upload'){const mm=/^data:image\/(jpeg|png|webp);base64,(.+)$/.exec
 if(p=='/admin/listing'){const id=b.id||hex(6),c=await ghCmd('listing.save',{...b,id});return{id,t:String(b.t||'').trim(),p:b.p,h:String(b.h||'').trim(),img:(b.img||[]).map(u=>u.replace(/^\//,'')),pl:b.pl||'',vd:b.vd||'',_cmd:c}}
 if(x=p.match(/^\/admin\/listing\/(.+)$/))return{ok:1,_cmd:await ghCmd('listing.delete',{id:x[1]})};
 if(p=='/admin/batch')return{_cmd:await ghCmd('batch',b)};
-if(p=='/admin/faq'){const id=b.id||hex(6),q=(b.q||[]).map(s=>String(s).trim()).filter(Boolean).slice(0,12),a=String(b.a||'').trim();if(!q.length||!a)throw new Error('سؤال و پاسخ الزامی است.');return{id,q,a,_cmd:await ghCmd('faq.save',{id,q,a})}}
+if(p=='/admin/faq'){const id=b.id||hex(6),q=(b.q||[]).map(s=>String(s).trim()).filter(Boolean).slice(0,12),a=String(b.a||'').trim();if(!q.length||!a)throw new Error('سؤال و پاسخ الزامی است.');return{id,q,a,_cmd:await ghCmd('faq.save',{id,q,a,c:b.c||''})}}
 if(x=p.match(/^\/admin\/faq\/(.+)$/))return{ok:1,_cmd:await ghCmd('faq.delete',{id:x[1]})};
 if(p=='/admin/suggest-bulk')return{ok:1,_cmd:await ghCmd('suggest.bulk',b)};
 if(x=p.match(/^\/admin\/suggest\/(.+)$/))return{ok:1,_cmd:await ghCmd('suggest.dismiss',{id:x[1]})};
