@@ -22,4 +22,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install playwright==1.63.0 && python3 -m playwright install --with-deps chromium
-      - run: python3 tests/security_test.py && python3 tests/search_test.py && python3 tests/bot_test.py
+      - run: python3 tests/security_test.py && python3 tests/search_test.py && python3 tests/bot_test.py && node tests/peyk_test.mjs

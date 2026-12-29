@@ -1,0 +1,21 @@
+// آزمون واسط تلگرام با تلگرامِ شبیه‌سازی‌شده
+import w from '../worker/peyk.js';
+const env={BOT_TOKEN:'t',CHAT_ID:'-100'},O='https://bigyahoo7722.github.io',calls=[];let n=0,bad=0;
+globalThis.fetch=async(u,o)=>{calls.push([u.split('/').pop(),o.body]);return{json:async()=>({ok:true,result:{message_id:7}})}};
+const ok=(name,c)=>{n++;if(!c){bad++;console.log('FAIL',name)}};
+const jpg=new Blob([new Uint8Array([255,216,255,224,0,0,0,0,0,0,0,0,1])],{type:'image/jpeg'});
+const post=(f,origin=O,ip='1')=>{const d=new FormData();for(const[k,v]of f)d.append(k,v,...(typeof v=='string'?[]:['a.jpg']));return w.fetch(new Request('https://x/request',{method:'POST',body:d,headers:{origin,'cf-connecting-ip':ip}}),env)};
+const base=[['name','<b>علی</b>'],['phone','۰۹۱۵ ۱۲۳ ۴۵۶۷'],['listing','آپارتمان NK-1']];
+let r=await post([...base,['photo',jpg],['photo',jpg]]),j=await r.json();
+ok('accepted',j.ok&&/^NK-R\d{6}$/.test(j.code));ok('message+2 photos',calls.map(c=>c[0]).join()=='sendMessage,sendPhoto,sendPhoto');
+const m=JSON.parse(calls[0][1]);ok('escaped, digits normalised',m.text.includes('&lt;b&gt;')&&m.text.includes('09151234567')&&m.reply_markup);
+ok('foreign origin',(await post(base,'https://evil.test')).status==403);
+ok('bad phone',(await post([['name','علی'],['phone','abc']],O,'2')).status==400);
+ok('not an image',(await post([...base,['photo',new Blob(['<script>'])]],O,'3')).status==400);
+calls.length=0;ok('honeypot sends nothing',(await(await post([...base,['web','x']],O,'4')).json()).ok&&!calls.length);
+for(let i=0;i<4;i++)await post(base,O,'9');ok('rate limit',(await post(base,O,'9')).status==429);
+ok('webhook needs secret',(await w.fetch(new Request('https://x/tg',{method:'POST',body:'{}'}),env)).status==403);
+const s=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nkt')))].map(x=>x.toString(16).padStart(2,'0')).join('');
+calls.length=0;await w.fetch(new Request('https://x/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':s},body:JSON.stringify({callback_query:{id:'1',data:'take',from:{first_name:'رضا'},message:{message_id:7,text:'x',chat:{id:-100}}}})}),env);
+ok('take button',calls[0][0]=='editMessageText'&&JSON.parse(calls[0][1]).text.includes('رضا'));
+console.log(`PEYK: ${n-bad} / ${n}`);process.exit(bad?1:0);

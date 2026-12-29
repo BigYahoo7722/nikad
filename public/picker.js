@@ -4,7 +4,8 @@ const calm=()=>document.documentElement.classList.contains('lite')||matchMedia('
 const dlg=el('dialog');dlg.id='pk';dlg.innerHTML='<div class="sh"><div class="in"><h3></h3><input type="text" class="sr9" autocomplete="off" enterkeyhint="done"><div class="ls"></div><button type="button" class="cl">بستن</button></div></div>';document.body.append(dlg);
 const sh=dlg.firstChild,title=sh.querySelector('h3'),search=sh.querySelector('.sr9'),ls=sh.querySelector('.ls');let back;
 const LEAF='M0 0C-3-4-11-2-11-8C-17-12-9-18-5-16C-5-22-1-25 0-28C1-25 5-22 5-16C9-18 17-12 11-8C11-2 3-4 0 0Z',GREEN=['#24563a','#2f6b3a','#3f8a4a','#66a35b','#8fb870'];
-function vines(){sh.querySelector('svg')?.remove();const W=sh.offsetWidth,H=sh.offsetHeight;if(!W)return;
+const IMG=new Map,img=c=>IMG.get(c)||IMG.set(c,`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="${NS}" viewBox="-18 -30 36 32" width="108" height="96"><path d="${LEAF}" fill="${c}"/><path d="M0-1V-22M0-10L-7-13M0-10L7-13" fill="none" stroke="#e6f0d6" stroke-width=".8" opacity=".55"/></svg>`)}")`).get(c);
+function vines(){sh.querySelectorAll('svg,.lv').forEach(e=>e.remove());const leaves=el('div','lv');leaves.setAttribute('aria-hidden','true');const W=sh.offsetWidth,H=sh.offsetHeight;if(!W)return;
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('aria-hidden','true');let html='';
 const r=Math.min(W*.42,130);
@@ -14,9 +15,9 @@ const len=guide.getTotalLength(),at=d=>guide.getPointAtLength(d);
 for(const[amp,freq,phase,width]of[[5,26,side,3],[8,41,2+side,1.4]]){let d='';for(let s=0;s<=len;s+=7){const p=at(s),q=at(Math.min(len,s+2)),a=Math.atan2(q.y-p.y,q.x-p.x)+1.5708,o=Math.sin(s/freq+phase)*amp;d+=(s?'L':'M')+(p.x+Math.cos(a)*o).toFixed(1)+' '+(p.y+Math.sin(a)*o).toFixed(1)}
 html+=`<path class="st" pathLength="1" d="${d}" stroke-width="${width}"/>`}
 for(let s=10,i=0;s<len;s+=11+rnd()*9,i++){const p=at(s),q=at(Math.min(len,s+2)),t=Math.atan2(q.y-p.y,q.x-p.x)*57.3+90,turn=t+(i%2?70:-70)+rnd()*40-20,k=(.42+rnd()*.55)*(s>len-40?.7:1),col=rnd()<.07?'#c0672f':GREEN[rnd()*GREEN.length|0];
-html+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${turn.toFixed(0)}) scale(${k.toFixed(2)})"><g class="lf" style="animation-delay:${(.12+s/len*.75).toFixed(2)}s"><path d="${LEAF}" fill="${col}"/><path d="M0-1V-22M0-10L-7-13M0-10L7-13" class="vn"/></g></g>`}
+const w=el('b'),leaf=el('i','lf');w.style.cssText=`left:${(p.x-18).toFixed(1)}px;top:${(p.y-30).toFixed(1)}px;transform:rotate(${turn.toFixed(0)}deg) scale(${k.toFixed(2)})`;leaf.style.cssText=`background-image:${img(col)};animation-delay:${(.45+s/len*.75).toFixed(2)}s`;w.append(leaf);leaves.append(w)}
 const tip=at(len);html+=`<path class="st curl" pathLength="1" d="M${tip.x} ${tip.y}q${side?-16:16} 4 ${side?-12:12} 18t${side?10:-10} 6"/>`;guide.remove()}
-svg.innerHTML=html;sh.append(svg)}
+svg.innerHTML=html;sh.append(svg,leaves)}
 function close(){if(!dlg.open||dlg.classList.contains('out'))return;dlg.classList.add('out');setTimeout(()=>{dlg.close();dlg.classList.remove('out');back?.focus({preventScroll:true})},calm()?0:330)}
 dlg.addEventListener('cancel',e=>{e.preventDefault();close()});dlg.addEventListener('click',e=>{if(e.target==dlg||e.target.className=='cl')close()});
 function open(from,label,items,value,done,free){back=from;title.textContent=label;search.hidden=!free;search.value='';search.placeholder='بنویسید: نام محله یا خیابان';

@@ -3,7 +3,7 @@ import re
 TYPES=('apartment','villa','land','shop','office');STATUS=('active','reserved','sold');DIRS=('north','south','east','west');DOCS=('single','agreement','cooperative','other')
 AMEN=('balcony','terrace','yard','lobby','intercom','cabinet','heating','cooling','security','pool','gym','remote')
 IMG_RE=r'(?:/?uploads/[a-f0-9]{24}\.(jpg|png|webp)|https://[^\s"\'<>\\`]{4,500})';VID_RE=r'/?uploads/[a-f0-9]{24}\.(mp4|webm)'
-SET_LENS={'phone':30,'wa':20,'tg':40,'botName':40,'welcome':600,'fallback':600}
+SET_LENS={'phones':600,'phone':30,'wa':20,'tg':40,'botName':40,'welcome':600,'fallback':600}
 sstr=lambda v,n:v.strip()[:n] if isinstance(v,str) else ''
 def num(v):
     try:x=float(v)
