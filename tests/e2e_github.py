@@ -129,6 +129,13 @@ with sync_playwright() as p:
     pg.click('#sfm button.bt >> nth=-1');result(pg,120);M.wait_idle(30)
     got=sjson('listings.json')['settings'].get('phones','')
     T('CONTACTS: phone list edited in the panel is saved',got.split()==['مشاور','یک:','09151234567','مشاور','دو:','05137654321'])
+    # ── ورود گروهی از متن با رضایت مالک
+    pg.wait_for_timeout(6500);pg.click('[data-t=l]');pg.wait_for_timeout(700);n0=len(sjson('listings.json')['listings']);pg.click('#imp summary')
+    pg.fill('#imt','آپارتمان ۹۵ متری دو خوابه در معلم، قیمت ۶ میلیارد تومان، آسانسور و پارکینگ. تلفن 09151234567\n---\nرهن و اجاره واحد ۸۰ متری در سجاد، ودیعه ۵۰۰ میلیون، اجاره ۱۵ میلیون')
+    pg.click('[data-a=im]');pg.wait_for_timeout(500);T('IMPORT: nothing is queued without the owner-consent tick',pg.locator('#qbox').count()==0)
+    pg.check('#imok');pg.click('[data-a=im]');pg.wait_for_timeout(800);T('IMPORT: two ads become two queued files',pg.locator('[data-a=qe]').count()==2)
+    pg.click('[data-a=qp]');result(pg,120);M.wait_idle(30);L=sjson('listings.json')['listings'];new=sorted(L,key=lambda l:l.get('a') or 0);new=[l for l in L if l['t'].startswith(('آپارتمان ۹۵','رهن و'))]
+    T('IMPORT: published with parsed price, area, deal and no phone number',len(L)==n0+2 and sorted((l['d'],l['a'],l['p'],l['r']) for l in new)==[('rent',80,500,15),('sale',95,6000,0)] and not any('0915' in l['s'] or 'تلفن' in l['s'] for l in new) and sorted(l['h'] for l in new)==['سجاد','معلم'])
     b.close()
 M.close()
 print('\nGITHUB E2E RESULT:',sum(ok),'/',len(ok),'| console errors:',errs)

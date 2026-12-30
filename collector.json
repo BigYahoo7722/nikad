@@ -1,3 +1,36 @@
 {
- "sources": []
+ "sources": [
+  {
+   "name": "مشهد فایل",
+   "type": "feed",
+   "url": "https://www.mashhad-file.ir/nikad.json",
+   "consent": true,
+   "photos": "hotlink",
+   "permission": "فقط پس از گذاشتن nikad-allow.txt توسط خود سایت"
+  },
+  {
+   "name": "ملک ایرانی",
+   "type": "feed",
+   "url": "https://www.melkeirani.com/nikad.json",
+   "consent": true,
+   "photos": "hotlink",
+   "permission": "فقط پس از گذاشتن nikad-allow.txt توسط خود سایت"
+  },
+  {
+   "name": "مسکن یابان",
+   "type": "feed",
+   "url": "https://maskanyaban.ir/nikad.json",
+   "consent": true,
+   "photos": "hotlink",
+   "permission": "فقط پس از گذاشتن nikad-allow.txt توسط خود سایت"
+  },
+  {
+   "name": "مسکن فایل",
+   "type": "feed",
+   "url": "https://maskan-file.ir/nikad.json",
+   "consent": true,
+   "photos": "hotlink",
+   "permission": "فقط پس از گذاشتن nikad-allow.txt توسط خود سایت"
+  }
+ ]
 }
