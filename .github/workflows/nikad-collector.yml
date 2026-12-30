@@ -1,5 +1,8 @@
 name: nikad-collector
 on:
+  push:   # با تغییر فهرست منبع‌ها بی‌درنگ یک بار اجرا می‌شود
+    branches: [main]
+    paths: ['collector.json', '.github/workflows/nikad-collector.yml']
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
