@@ -9,11 +9,12 @@ MINUTES=float(os.environ.get('NIKAD_MINUTES') or 100);DELAY=float(os.environ.get
 MAX_NEW=40
 PHONE=re.compile(r'(?:\+?98|0|۰)[\s\-]?[9۹5۵][\d۰-۹\s\-]{8,12}')
 class Stop(Exception):pass
+_bare=lambda n:n[4:] if n.startswith('www.') else n   # example.com و www.example.com یک سایت‌اند
 class _SameHost(urllib.request.HTTPRedirectHandler):
     """ضد SSRF: هدایت فقط روی همان دامنه و بدون افت به http؛ پیش از فرستادن درخواست بررسی می‌شود."""
     def redirect_request(s,req,fp,code,msg,hdrs,new):
         a,b=urlsplit(req.full_url),urlsplit(new)
-        if b.netloc!=a.netloc or b.scheme not in('https',a.scheme):raise urllib.error.URLError('هدایت ناامن')
+        if _bare(b.netloc)!=_bare(a.netloc) or b.scheme not in('https',a.scheme):raise urllib.error.URLError('هدایت ناامن')
         return super().redirect_request(req,fp,code,msg,hdrs,new)
 safe_open=urllib.request.build_opener(_SameHost).open
 class Web:
@@ -25,7 +26,7 @@ class Web:
             s.rp.parse([])
     def raw(s,url,limit):
         with safe_open(urllib.request.Request(url,headers={'User-Agent':UA}),timeout=30) as r:
-            if urlsplit(r.url).netloc!=s.host:raise Stop('هدایت به دامنه‌ی دیگر')
+            if _bare(urlsplit(r.url).netloc)!=_bare(s.host):raise Stop('هدایت به دامنه‌ی دیگر')
             b=r.read(limit+1)
         if len(b)>limit:raise ValueError('بزرگ‌تر از حد مجاز')
         return b
@@ -41,6 +42,7 @@ class Web:
 def consent(web,base):
     """در زدن: صاحب سایت باید nikad-allow.txt را روی دامنه‌ی خودش بگذارد و هر لحظه با برداشتنش اجازه را پس می‌گیرد."""
     try:t=web.get(urljoin(base,'/nikad-allow.txt'),20000).decode('utf-8-sig','ignore')
+    except ValueError:raise Stop('اجازه داده نشده: به‌جای فایل اجازه یک صفحه‌ی بزرگ برگشت')
     except urllib.error.HTTPError as e:
         if e.code in(404,410):raise Stop('اجازه داده نشده: فایل اجازه روی سایت منبع نیست')
         raise
