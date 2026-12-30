@@ -1,6 +1,39 @@
 {
- "time": 1798613645,
+ "time": 1798627173,
  "test": false,
  "added": 0,
- "sources": []
+ "sources": [
+  {
+   "name": "مشهد فایل",
+   "found": 0,
+   "other_city": 0,
+   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
+   "sample": [],
+   "detail": "Stop اجازه داده نشده: فایل اجازه روی سایت منبع نیست"
+  },
+  {
+   "name": "ملک ایرانی",
+   "found": 0,
+   "other_city": 0,
+   "problem": "خطای غیرمنتظره؛ به سازنده‌ی سایت خبر دهید.",
+   "sample": [],
+   "detail": "ValueError بزرگ‌تر از حد مجاز"
+  },
+  {
+   "name": "مسکن یابان",
+   "found": 0,
+   "other_city": 0,
+   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
+   "sample": [],
+   "detail": "Stop اجازه داده نشده: فایل اجازه روی سایت منبع نیست"
+  },
+  {
+   "name": "مسکن فایل",
+   "found": 0,
+   "other_city": 0,
+   "problem": "به سایت وصل نشدیم.",
+   "sample": [],
+   "detail": "URLError <urlopen error هدایت ناامن>"
+  }
+ ]
 }
