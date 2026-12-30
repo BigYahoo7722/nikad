@@ -3,7 +3,7 @@
 import os,sys,re,json,time,urllib.error
 sys.dont_write_bytecode=True
 from collect_run import ROOT,load,save,git
-from collector import Web,items,streamable,copy,hosts_of,full
+from collector import Web,items,streamable,copy,hosts_of,full,rights
 from core import media,magic_kind
 BUDGET=700*1048576;MISS=3
 def read(p,d):
@@ -20,7 +20,7 @@ def inspect(origins):
         name=str(src.get('name','منبع'))[:40];mine={i:o for i,o in origins.items() if o['src']==name}
         if not mine or not str(src.get('permission','')).strip():continue
         try:
-            web=Web(src.get('url') or src.get('list') or src['urls'][0])
+            web=Web(src.get('url') or src.get('list') or src['urls'][0]);rights(web,src)
             if src['type']=='feed':
                 now={str(x.get('key') or x.get('title')):x for x in items(web,src) if isinstance(x,dict)}
                 if now:out.update({i:(o['key'] not in now,now.get(o['key'])) for i,o in mine.items()})
@@ -36,18 +36,22 @@ def inspect(origins):
 def size(p):return sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(p) for f in fs)
 def repair():
     """عکس پخشی که دیگر باز نمی‌شود، مستقیم دانلود و جایگزین می‌شود؛ اگر نشد، دفعه‌ی بعد دوباره."""
-    hosts=set()
+    hosts=set();may=set()   # may: فقط دامنه‌هایی که ذخیره‌ی عکسشان مجاز است
     for s in read('collector.json',{}).get('sources',[]):
-        if str(s.get('permission','')).strip():hosts|=hosts_of(s)
+        if not str(s.get('permission','')).strip():continue
+        try:r=rights(Web(s.get('url') or s.get('list') or s['urls'][0]),s)
+        except Exception:continue
+        if r!='none':hosts|=hosts_of(s)
+        if r=='copy':may|=hosts_of(s)
     urls={u for l in load('listings.json',{}).get('listings',[])+load('suggestions.json',{}).get('items',[]) for u in media(l) if u.startswith('http')}
     done={};webs={};bad=0;bk=load('backup.json',{})
     for u in sorted(urls)[:600]:
         if streamable(u,hosts):
             if u not in bk and not full(ROOT):
-                x=copy(webs,u,hosts,os.path.join(ROOT,'public','uploads'),(640,62))
+                x=copy(webs,u,may,os.path.join(ROOT,'public','uploads'),(640,62))
                 if x:done['bk:'+u]=x
             continue
-        x=None if full(ROOT) else copy(webs,u,hosts,os.path.join(ROOT,'public','uploads'))
+        x=None if full(ROOT) else copy(webs,u,may,os.path.join(ROOT,'public','uploads'))
         if x:done[u]=x
         else:bad+=1
     return len(urls),done,bad

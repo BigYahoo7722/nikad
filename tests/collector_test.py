@@ -27,8 +27,14 @@ T('robots.txt refusal respected',bot(src)==[])
 os.remove(web+'/robots.txt')
 os.makedirs(web+'/a');open(web+'/list.html','w').write("<meta charset=utf-8><div id=l></div><script>l.innerHTML='<a class=ad href=a/1.html>x</a>'</script>")
 open(web+'/a/1.html','w',encoding='utf-8').write('<meta charset=utf-8><main><h1>رهن و اجاره آپارتمان</h1><i id=c>مشهد</i><b id=p>ودیعه ۸۰۰ میلیون</b><b id=r>۱۸ میلیون</b><img src=/a.jpg></main>')
+allow=lambda **k:open(web+'/nikad-allow.txt','w').write(''.join('%s: %s\n'%x for x in {'bot':'NikadCollector','site':'bigyahoo7722.github.io','photos':'copy',**k}.items()))
 B={'name':'b','type':'browser','permission':'test','list':url.replace('f.json','list.html'),'link':'a.ad','fields':{'city':'#c','price':'#p','rent':'#r'}}
-I=bot(B);x=I[0] if I else {}
+T('no consent file -> the bot does not enter',bot(B)==[])
+allow(site='someone-else.example');T('consent for another site is rejected',bot(B)==[])
+allow(until='2020-01-01');T('expired consent is rejected',bot(B)==[])
+allow(photos='hotlink');I=bot(B);subprocess.run([sys.executable,'bot/office.py'],cwd=d,env={**os.environ,'NIKAD_ROOT':d,'NIKAD_TEST':'1','NIKAD_DELAY':'0.01'},check=True,stdout=subprocess.DEVNULL)
+T('hotlink consent: photo streamed, nothing stored even after upkeep',bool(I) and I[0]['img'][0].startswith('http') and os.listdir(d+'/public/uploads')==[])
+os.remove(d+'/public/suggestions.json');allow();I=bot(B);x=I[0] if I else {}
 T('browser mode: JS list, fields, Persian prices, image',x.get('d')=='rent' and x.get('p')==800 and x.get('r')==18 and len(x.get('img',[]))==1)
 json.dump({'id':'bbbbbb','op':'suggest.bulk','data':{'ids':[x.get('id')],'publish':True}},open(d+'/inbox/1800000000001-bbbbbb.json','w'))
 I=bot(B);L=json.load(open(d+'/public/listings.json'))['listings'];T('bulk publish moves item to listings and keeps its photo',I==[] and L[0]['id']==x['id'] and L[0]['img']==x['img'])
@@ -49,4 +55,7 @@ R='https://img.example.ir/1.jpg'
 json.dump({'id':'cccccc','op':'listing.save','data':{'id':'edit1','t':'ویرایش','d':'sale','ty':'apartment','h':'مشهد','p':1,'img':[R]}},open(d+'/inbox/1800000000002-cccccc.json','w'))
 bot(src);T('editing a listing in the panel keeps its streamed photo',any(l['id']=='edit1' and l['img']==[R] for l in json.load(open(d+'/public/listings.json'))['listings']))
 os.remove(d+'/public/suggestions.json');office();T('backup is removed together with its listing',bk()=={})
+sys.path[:0]=[SRC,SRC+'/bot'];from collector import extras
+e=extras('آپارتمان دو خوابه ۹۵ متر طبقه ۳ سال ساخت ۱۴۰۰ آسانسور پارکینگ بدون انباری سند تک‌برگ جهت ملک شمالی تراس خیام شمالی')
+T('text mapped to filing fields',(e['b'],e['a'],e['fl'],e['yr'],e['el'],e['pk'],e['sr'],e['dc'],e['dr'],e['am'])==(2,95,3,1400,True,1,False,'single','north',['terrace']))
 srv.shutdown();print('COLLECTOR:',sum(ok),'/',len(ok))

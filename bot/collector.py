@@ -38,6 +38,34 @@ class Web:
         except urllib.error.HTTPError as e:
             if e.code in(401,403,429):raise Stop('سایت درخواست را رد کرد (%s)'%e.code)
             raise
+def consent(web,base):
+    """در زدن: صاحب سایت باید nikad-allow.txt را روی دامنه‌ی خودش بگذارد و هر لحظه با برداشتنش اجازه را پس می‌گیرد."""
+    try:t=web.get(urljoin(base,'/nikad-allow.txt'),20000).decode('utf-8-sig','ignore')
+    except urllib.error.HTTPError as e:
+        if e.code in(404,410):raise Stop('اجازه داده نشده: فایل اجازه روی سایت منبع نیست')
+        raise
+    d={k.strip().lower():v.strip().lower() for k,_,v in (l.partition(':') for l in t.splitlines() if not l.startswith('#')) if v.strip()}
+    if d.get('bot')!='nikadcollector' or d.get('site')!=urlsplit(SITE).netloc:raise Stop('اجازه داده نشده: فایل اجازه برای این ربات و این سایت نیست')
+    if d.get('until') and d['until']<time.strftime('%Y-%m-%d'):raise Stop('اجازه داده نشده: مهلت آن تمام شده است')
+    return d.get('photos') if d.get('photos') in('hotlink','copy') else 'none'
+def rights(web,src):
+    """چه کاری با عکس مجاز است: none یا hotlink (فقط نمایش از منبع) یا copy. مدیر فقط می‌تواند سخت‌گیرتر کند."""
+    need=src.get('type')!='feed' or src.get('consent')
+    r=consent(web,src.get('url') or src.get('list') or src['urls'][0]) if need else 'copy'
+    return 'hotlink' if r=='copy' and (src.get('photos')=='hotlink' or src.get('backup') is False) else r
+DIGITS=str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩يك','01234567890123456789یک')
+def extras(t):
+    """از متن آگهی فیلدهای فایلینگ را درمی‌آورد؛ «بدون» و «فاقد» را می‌فهمد."""
+    t=str(t).translate(DIGITS).replace('\u200c',' ')
+    for i,w in enumerate(('یک|تک','دو','سه','چهار','پنج'),1):t=re.sub(r'(?<!\S)(?:%s)\s*(?=خواب)'%w,'%d '%i,t)
+    has=lambda w:bool(re.search(w,t)) and not re.search(r'(?:بدون|فاقد)\s*(?:%s)'%w,t)
+    n=lambda rx:next((int(m) for m in re.findall(rx,t)),0)
+    pick=lambda pairs:next((k for k,w in pairs if re.search(w,t)),'')
+    return {'el':has('آسانسور|اسانسور'),'sr':has('انباری'),'pk':int(has('پارکینگ')),'ng':has('قابل مذاکره|توافقی'),
+        'b':n(r'(\d+)\s*خواب'),'fl':n(r'طبقه\s*(\d+)'),'yr':n(r'ساخت\D{0,4}(1[34]\d\d)'),'a':n(r'(\d{2,5})\s*متر'),
+        'dr':pick([(k,r'(?:جهت|موقعیت)\D{0,6}'+w) for k,w in(('north','شمالی'),('south','جنوبی'),('east','شرقی'),('west','غربی'))]),
+        'dc':pick((('single','تک ?برگ'),('agreement','قولنامه'),('cooperative','تعاونی'))),
+        'am':[k for k,w in(('balcony','بالکن'),('terrace','تراس'),('yard','حیاط'),('lobby','لابی'),('intercom','آیفون'),('cabinet','کابینت'),('security','نگهبان|سرایدار'),('pool','استخر'),('gym','باشگاه|سالن ورزش'),('remote','ریموت')) if has(w)]}
 def items(web,src):
     """type=feed: آرایه‌ی JSON با کلیدهای city,key,title,images و فیلدهای سایت. type=jsonld: صفحه‌هایی با داده‌ی schema.org"""
     if src['type']=='feed':
@@ -90,7 +118,7 @@ def image(web,url,updir,size=(1280,72)):
         open(os.path.join(updir,n),'wb').write(b);return 'uploads/'+n
     except Stop:raise
     except Exception:return None
-WHY=(('robots','سایت اجازه‌ی ورود ربات را نداده است.'),('کپچا','سایت از ربات خواست ثابت کند انسان است؛ ربات ایستاد.'),('رد کرد','سایت ربات را راه نداد.'),('Timeout','سایت دیر جواب داد یا باز نشد.'),('URLError','به سایت وصل نشدیم.'),('playwright','مرورگر ربات نصب نشده است.'))
+WHY=(('اجازه داده نشده','صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).'),('robots','سایت اجازه‌ی ورود ربات را نداده است.'),('کپچا','سایت از ربات خواست ثابت کند انسان است؛ ربات ایستاد.'),('رد کرد','سایت ربات را راه نداد.'),('Timeout','سایت دیر جواب داد یا باز نشد.'),('URLError','به سایت وصل نشدیم.'),('playwright','مرورگر ربات نصب نشده است.'))
 def collect(root,store,have,test=False):
     """خروجی: (ملک‌های تازه، گزارش هر سایت)"""
     try:cfg=json.load(open(os.path.join(root,'collector.json'),encoding='utf-8'))
@@ -102,6 +130,7 @@ def collect(root,store,have,test=False):
         limit=5 if test else int(src.get('max') or 100);stop=time.time()+max(0,end-time.time())/(len(srcs)-n)
         try:
             base=src.get('url') or src.get('list') or src['urls'][0];web=Web(base)
+            mode=rights(web,src)
             if src['type']=='browser':
                 import browser
                 found=browser.items({**src,'name':name},web.rp,set() if test else known,limit,Stop)
@@ -112,20 +141,23 @@ def collect(root,store,have,test=False):
                 if 'مشهد' not in str(it.get('city') or '').replace('ي','ی'):r['other_city']+=1;continue
                 i='c'+hashlib.sha256((name+str(it.get('key') or it.get('title'))).encode()).hexdigest()[:11]
                 if i in known and not test:continue
-                l=mkL({**it,'t':it.get('title'),'h':it.get('h') or 'مشهد','s':PHONE.sub('',str(it.get('s') or '')),'img':[],'pl':'','vd':'','tr':''},i)
+                clean=lambda v:PHONE.sub('',str(v or '')).strip()
+                got={k:v for k,v in it.items() if v not in(None,'',0,False,[])}
+                l=mkL({**extras('%s %s'%(it.get('title'),it.get('s'))),**got,'t':clean(it.get('title')),'h':clean(it.get('h')) or 'مشهد','ad':clean(it.get('ad')),'s':clean(it.get('s')),'img':[],'pl':'','vd':'','tr':''},i)
+                if src.get('type')!='feed' or src.get('consent'):l['s']=(l['s']+'\nمنبع: '+name).strip()
                 if not l['t']:continue
                 r['found']+=1;up=os.path.join(root,'public','uploads')
                 if test:
                     r['sample'].append({'t':l['t'],'h':l['h'],'p':l['p'],'r':l['r'],'a':l['a'],'b':l['b'],'photos':len(it.get('files') or it.get('images') or [])});continue
                 hosts=hosts_of(src);webs={web.host:web}
-                for u in (it.get('images') or [])[:6]:
+                for u in [] if mode=='none' else (it.get('images') or [])[:6]:
                     u=urljoin(str(it.get('key') if src['type']!='feed' else base),str(u))
                     if src.get('photos')!='copy' and streamable(u,hosts):
                         l['img'].append(u)
-                        if src.get('backup',True) and not full(root):
+                        if mode=='copy' and src.get('backup',True) and not full(root):
                             x=copy(webs,u,hosts,up,(640,62))
                             if x:l.setdefault('bk',{})[u]=x
-                    elif not full(root):
+                    elif mode=='copy' and not full(root):
                         x=copy(webs,u,hosts,up)
                         if x:l['img'].append(x)
                 l['src']=name;l['key']=str(it.get('key') or it.get('title'));out.append(l);known.add(i)
