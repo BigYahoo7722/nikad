@@ -1,5 +1,5 @@
 {
- "time": 1798673048,
+ "time": 1798673326,
  "test": false,
  "added": 0,
  "sources": [
@@ -7,33 +7,33 @@
    "name": "مشهد فایل",
    "found": 0,
    "other_city": 0,
-   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
+   "problem": "سایت اجازه‌ی ورود ربات را نداده است.",
    "sample": [],
-   "detail": "Stop اجازه داده نشده: فایل اجازه روی سایت منبع نیست"
+   "detail": "Stop robots.txt در دسترس نیست (504)"
   },
   {
    "name": "ملک ایرانی",
    "found": 0,
    "other_city": 0,
-   "problem": "خطای غیرمنتظره؛ به سازنده‌ی سایت خبر دهید.",
+   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
    "sample": [],
-   "detail": "ValueError بزرگ‌تر از حد مجاز"
+   "detail": "Stop اجازه داده نشده: به‌جای فایل اجازه یک صفحه‌ی بزرگ برگشت"
   },
   {
    "name": "مسکن یابان",
    "found": 0,
    "other_city": 0,
-   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
+   "problem": "سایت اجازه‌ی ورود ربات را نداده است.",
    "sample": [],
-   "detail": "Stop اجازه داده نشده: فایل اجازه روی سایت منبع نیست"
+   "detail": "Stop robots.txt در دسترس نیست (504)"
   },
   {
    "name": "مسکن فایل",
    "found": 0,
    "other_city": 0,
-   "problem": "به سایت وصل نشدیم.",
+   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
    "sample": [],
-   "detail": "URLError <urlopen error هدایت ناامن>"
+   "detail": "Stop اجازه داده نشده: به‌جای فایل اجازه یک صفحه‌ی بزرگ برگشت"
   }
  ]
 }
