@@ -130,13 +130,15 @@ with sync_playwright() as p:
     got=sjson('listings.json')['settings'].get('phones','')
     T('CONTACTS: phone list edited in the panel is saved',got.split()==['مشاور','یک:','09151234567','مشاور','دو:','05137654321'])
     # ── ورود گروهی از متن با رضایت مالک
-    pg.wait_for_timeout(6500);pg.click('[data-t=l]');pg.wait_for_timeout(700);n0=len(sjson('listings.json')['listings']);pg.click('[data-a=io]')
+    pg.wait_for_timeout(6500);pg.click('[data-t=l]');pg.wait_for_timeout(700);n0=len(sjson('listings.json')['listings']);ids0={l['id'] for l in sjson('listings.json')['listings']};pg.click('[data-a=io]')
     pg.fill('[data-im="0"]','آپارتمان ۹۵ متری دو خوابه در معلم، قیمت ۶ میلیارد تومان، آسانسور و پارکینگ. تلفن 09151234567\n---\nرهن و اجاره واحد ۸۰ متری در سجاد، ودیعه ۵۰۰ میلیون، اجاره ۱۵ میلیون')
     T('IMPORT: pasted ads split into cards with a live reading',pg.locator('[data-im]').count()==2 and '۹۵ متر' in pg.inner_text('.ch9 >> nth=0'))
     pg.click('[data-a=im]');pg.wait_for_timeout(500);T('IMPORT: nothing is queued without the owner-consent tick',pg.locator('#qbox').count()==0)
+    pg.set_input_files('[data-imf="0"]',f'{A}/a1.jpg');pg.wait_for_timeout(900);T('IMPORT: photo attaches to its own ad card',pg.locator('.ad9 >> nth=0').locator('img').count()==1 and pg.locator('.ad9 >> nth=1').locator('img').count()==0)
     pg.check('#imok');pg.click('[data-a=im]');pg.wait_for_timeout(800);T('IMPORT: two ads become two queued files',pg.locator('[data-a=qe]').count()==2)
-    pg.click('[data-a=qp]');result(pg,120);M.wait_idle(30);L=sjson('listings.json')['listings'];new=sorted(L,key=lambda l:l.get('a') or 0);new=[l for l in L if l['t'].startswith(('آپارتمان ۹۵','رهن و'))]
-    T('IMPORT: published with parsed price, area, deal and no phone number',len(L)==n0+2 and sorted((l['d'],l['a'],l['p'],l['r']) for l in new)==[('rent',80,500,15),('sale',95,6000,0)] and not any('0915' in l['s'] or 'تلفن' in l['s'] for l in new) and sorted(l['h'] for l in new)==['سجاد','معلم'])
+    pg.click('[data-a=qp]');result(pg,120);M.wait_idle(30);L=sjson('listings.json')['listings'];new=[l for l in L if l['id'] not in ids0]
+    T('IMPORT: the photo is published with its listing only',sorted(len(l['img']) for l in new)==[0,1])
+    T('IMPORT: published with parsed price, area, deal and no phone number',len(L)==n0+2 and sorted((l['d'],l['a'],l['p'],l['r']) for l in new)==[('rent',80,500,15),('sale',95,6000,0)] and not any('0915' in l['s'] or 'تلفن' in l['s'] for l in new) and sorted(l['h'] for l in new)==['سجاد','معلم'] and sorted(l['t'] for l in new)==['آپارتمان 80 متری در سجاد','آپارتمان 95 متری 2 خوابه در معلم'])
     # ── راهنمای کار به کار
     pg.wait_for_timeout(6500);pg.click('#hb');n=pg.locator('#hm details').count();pg.click('#hm summary >> nth=4');pg.click('#hm details >> nth=4 >> button');pg.wait_for_timeout(1800)
     T('HELP: eight how-to topics, "show me" opens the right page with a pointer',n==8 and pg.locator('[data-tour=phones]').count()==1 and pg.locator('#kr').is_visible())
