@@ -8,6 +8,13 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=PUB))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []
+import json
+# داده‌ی نمونه‌ی خود آزمون؛ پاک‌شدن ملک‌های واقعی نباید آزمون را بشکند
+FX = [dict(id='fx%d' % i, t=t, d=d, ty=ty, h=h, p=p, r=0, a=a, b=b, s='', img=[], st='active') for i, (t, d, ty, h, p, a, b) in enumerate((
+    ('آپارتمان دو خوابه معلم', 'sale', 'apartment', 'معلم', 6000, 95, 2), ('ویلا در کوهسنگی', 'sale', 'villa', 'کوهسنگی', 25000, 300, 4),
+    ('واحد اجاره‌ای سجاد', 'rent', 'apartment', 'سجاد', 500, 80, 1)))]
+def feed(ctx, items):
+    ctx.route('**/listings.json*', lambda r: r.fulfill(body=json.dumps({'listings': items, 'settings': {}}), content_type='application/json'))
 def ok(n, c):
     R.append(bool(c))
     if not c: print('FAIL', n)
@@ -17,7 +24,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     for w, h, scheme in ((320, 568, 'light'), (360, 740, 'dark'), (390, 844, 'light'), (768, 1024, 'light'), (1366, 640, 'light'), (1920, 1000, 'dark')):
         tag = '%dx%d %s ' % (w, h, scheme)
-        g = br.new_context(viewport={'width': w, 'height': h}, color_scheme=scheme).new_page(); E = []
+        ctx = br.new_context(viewport={'width': w, 'height': h}, color_scheme=scheme); feed(ctx, FX); g = ctx.new_page(); E = []
         g.on('pageerror', lambda e: E.append(str(e))); g.on('console', lambda m: 'Security Policy' in m.text and E.append(m.text[:100]))
         g.goto('http://127.0.0.1:%d/#list' % srv.server_port); g.wait_for_timeout(1200)
         wide = lambda: g.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -52,5 +59,9 @@ with sync_playwright() as p:
         ok(tag + 'assistant answers', g.locator('#ms > *').count() >= 3)
         ok(tag + 'no errors %s' % E[:2], not E)
         g.context.close()
+    ctx = br.new_context(viewport={'width': 360, 'height': 740}); feed(ctx, []); g = ctx.new_page(); E = []
+    g.on('pageerror', lambda e: E.append(str(e))); g.goto('http://127.0.0.1:%d/#list' % srv.server_port); g.wait_for_timeout(1500)
+    g.fill('#q', 'آپارتمان معلم'); g.press('#q', 'Enter'); g.wait_for_timeout(600)
+    ok('empty site: no errors %s' % E[:2], not E); ok('empty site: says nothing was found', g.locator('#cards .card').count() == 0 and 'نتیجه' in g.inner_text('#serp'))
 print('SITE: %d / %d' % (sum(R), len(R)))
 sys.exit(not all(R))
