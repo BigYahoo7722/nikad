@@ -1,5 +1,5 @@
 {
- "time": 1798788065,
+ "time": 1798834275,
  "test": false,
  "added": 0,
  "sources": [
@@ -7,9 +7,9 @@
    "name": "مشهد فایل",
    "found": 0,
    "other_city": 0,
-   "problem": "سایت اجازه‌ی ورود ربات را نداده است.",
+   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
    "sample": [],
-   "detail": "Stop robots.txt در دسترس نیست (504)"
+   "detail": "Stop اجازه داده نشده: فایل اجازه روی سایت منبع نیست"
   },
   {
    "name": "ملک ایرانی",
@@ -23,17 +23,17 @@
    "name": "مسکن یابان",
    "found": 0,
    "other_city": 0,
-   "problem": "سایت اجازه‌ی ورود ربات را نداده است.",
+   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
    "sample": [],
-   "detail": "Stop robots.txt در دسترس نیست (504)"
+   "detail": "Stop اجازه داده نشده: فایل اجازه روی سایت منبع نیست"
   },
   {
    "name": "مسکن فایل",
    "found": 0,
    "other_city": 0,
-   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
+   "problem": "سایت دیر جواب داد یا باز نشد.",
    "sample": [],
-   "detail": "Stop اجازه داده نشده: به‌جای فایل اجازه یک صفحه‌ی بزرگ برگشت"
+   "detail": "TimeoutError The read operation timed out"
   }
  ]
 }
