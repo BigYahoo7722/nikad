@@ -45,6 +45,7 @@ CASES = """آپارتمان در معلم=ac
 ملک به جز آپارتمان خرید=egh
 دفتر=h
 اپارتمن هاشمیه=b
+آپارتمان محله سجاد=d
 qzxwvk=
 <script>alert(1)</script>="""
 class H(http.server.SimpleHTTPRequestHandler):
@@ -65,5 +66,9 @@ with sync_playwright() as p:
         got = g.evaluate("q=>NKQ(q).all.filter(r=>r.d.l).map(r=>r.d.l.id)", q)
         ok += got[:1] == [first]; cases.append(0)
         if got[:1] != [first]: print('FAIL', q, got)
+    for q, h in (('آپارتمان در شهرک شیرین', 'شهرک شیرین'), ('واحد در فرامرز عباسی', 'فرامرز عباسی'), ('خانه قاسم آباد', 'قاسم آباد'), ('سند و لوله کشی گاز', None)):
+        tags = [t for t in g.evaluate("q=>NKQ(q).tags", q) if t.startswith('محله')]
+        good = tags == (['محله: ' + h] if h else []); ok += good; cases.append(0)
+        if not good: print('FAIL', q, tags)
     print('SEARCH: %d / %d' % (ok, len(cases)))
     sys.exit(ok != len(cases))

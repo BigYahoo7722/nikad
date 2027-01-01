@@ -1,24 +1,26 @@
 (()=>{const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},fa=n=>n.toLocaleString('fa-IR');
 const N=s=>String(s??'').toLowerCase().replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/ۀ/g,'ه').replace(/[\u064b-\u065f\u0640]/g,'').replace(/[\u200c\s]+/g,' ').replace(/(\d)[٬,](?=\d{3})/g,'$1').replace(/(\d)[/٫](?=\d)/g,'$1.').replace(/[؟?!،؛()«»"]/g,' ');
 const W={یک:1,دو:2,سه:3,چهار:4,پنج:5,شش:6,هفت:7,هشت:8,نه:9,ده:10,بیست:20,سی:30,چهل:40,پنجاه:50,صد:100,دویست:200,سیصد:300,چهارصد:400,پانصد:500,پونصد:500,ششصد:600,هفتصد:700,هشتصد:800,نهصد:900};
-const HOODS='معلم|پارک ملت|وکیل اباد|سجاد|احمداباد|هاشمیه|هفت تیر|فرهنگ|صیاد|دانشجو|قاسم اباد|الهیه|فلسطین|کوثر|هنرستان|ازادشهر|کوهسنگی|امام رضا|طبرسی|رضاشهر|پیروزی|اقبال|حجاب|لادن'.split('|');
+const RAW=[...NK_HOODS].sort((a,b)=>b.length-a.length),HOODS=RAW.map(h=>N(h)),COMMON=new Set([...NK_COMMON].map(h=>N(h))),LABEL=new Map(RAW.map(h=>[N(h),h])),
+hoodRe=(h,not='')=>new RegExp(not+(COMMON.has(h)?'(?<=(?:محله|منطقه|سمت|شهرک) )':'(?<![\\u0621-\\u06cc])')+h+'(?![\\u0621-\\u06cc])','g');
 const TY=[['villa','ویلا','ویلایی|ویلا|خانه حیاط دار'],['shop','مغازه','مغازه|تجاری|دکان'],['office','دفتر','دفتر کار|دفتر|اداری|مطب'],['land','زمین','زمین|کلنگی'],['apartment','آپارتمان','اپارتمان|اپارتمانی|واحد|سوئیت']];
 const FL=[['pk','پارکینگ','پارکینگ'],['el','آسانسور','اسانسور|اسانسر'],['sr','انباری','انباری'],['ng','قابل مذاکره','قابل مذاکره|توافقی'],['img','عکس‌دار','عکس دار|عکسدار|با عکس'],['vd','ویدیودار','ویدیو دار|ویدیو|فیلم'],['balcony','بالکن','بالکن'],['terrace','تراس','تراس'],['yard','حیاط','حیاط'],['lobby','لابی','لابی'],['intercom','آیفون تصویری','ایفون'],['cabinet','کابینت','کابینت'],['pool','استخر','استخر'],['gym','سالن ورزشی','باشگاه|سالن ورزشی'],['security','نگهبان','نگهبان|سرایدار'],['remote','درب ریموت','ریموت']];
 const OWN=new Set(['pk','el','sr','ng','vd']),has=(l,k)=>k=='img'?!!l.img?.length:OWN.has(k)?!!l[k]:!!l.am?.includes(k);
-const VOC=[...new Set(N([HOODS,TY.map(x=>x[2]),FL.map(x=>x[2]),'خرید فروش اجاره رهن ودیعه خواب متر میلیارد میلیون ارزان گران بزرگ جدید نوساز طبقه حدود بدون'].join(' ').replace(/[|,]/g,' ')).split(' '))];
+const HW=new Set(HOODS.join(' ').split(' ')),SAFE='خوابه کامل متری قیمت فروشی نوساز واحد خانه خونه کلید سند';
+const VOC=[...SAFE.split(' '),...new Set(N([HOODS,TY.map(x=>x[2]),FL.map(x=>x[2]),'خرید فروش اجاره رهن ودیعه خواب متر میلیارد میلیون ارزان گران بزرگ جدید نوساز طبقه حدود بدون'].join(' ').replace(/[|,]/g,' ')).split(' '))];
 function dist(a,b){const d=[[...Array(b.length+1).keys()]];for(let i=1;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!=b[j-1]));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}}return d[a.length][b.length]}
 const EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,',KB='ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپو';
 function text(l){return N([l.t,l.h,l.ad,l.s,...FL.filter(f=>has(l,f[0])).map(f=>f[1])].join(' '))}
 function parse(q){let s=q;if(/^[a-z\[\];',\s\d]+$/i.test(s)&&!/^\s*nk/i.test(s))s=[...s.toLowerCase()].map(c=>KB[EN.indexOf(c)]||c).join('');
 s=' '+N(s)+' ';const C=[],add=(n,f,w=1,key)=>C.push({n,f,w,key});let sort='',m;
 const eat=(re,fn)=>{s=s.replace(re,(...a)=>{fn?.(...a);return ' '})};
-s=s.replace(/(^| )(یک|تک|دو|سه|چهار|پنج) ?(?=خواب)/g,(x,a,w)=>a+(W[w]||1)+' ').replace(/[^ ]+/g,w=>w.length<4||VOC.includes(w)||/\d/.test(w)?w:VOC.find(v=>v.length>3&&dist(w,v)<=(w.length>6?2:1))||w);
+s=s.replace(/(^| )(یک|تک|دو|سه|چهار|پنج) ?(?=خواب)/g,(x,a,w)=>a+(W[w]||1)+' ').replace(/[^ ]+/g,w=>w.length<4||VOC.includes(w)||/\d/.test(w)?w:VOC.find(v=>v.length>3&&(w.length>5||!HW.has(v))&&dist(w,v)<=(w.length>6?2:1))||w);
 s=s.replace(new RegExp('(?<= )('+Object.keys(W).join('|')+')(?= (و نیم )?(میلیارد|میلیون|متر|خواب))','g'),w=>W[w]).replace(/(\d+) و نیم/g,(x,a)=>+a+.5).replace(/ نیم(?= میلیارد)/g,' 0.5');
 eat(/(?:nk ?-? ?|کد(?: فایل)? )(\d{4})/g,(x,c)=>add('کد NK-'+c,l=>code(l.id).endsWith(c),9,'code'));
 for(const[re,k,n]of[[/ارزان( ?ترین)?|ارزون( ?ترین)?/g,'cheap','ارزان‌ترین'],[/گران( ?ترین)?|گرون( ?ترین)?|لوکس ترین/g,'dear','گران‌ترین'],[/بزرگ ?ترین/g,'big','بزرگ‌ترین'],[/جدید ?ترین|تازه ترین/g,'new','جدیدترین']])eat(re,()=>sort=[k,n]);
 for(const[k,n,a]of FL){eat(new RegExp('(بدون|بی|فاقد) ?('+a+')','g'),()=>add('بدون '+n,l=>!has(l,k)));eat(new RegExp('('+a+')( ?دار)?','g'),()=>add(n,l=>has(l,k)))}
-const NOT='(?<= )(?:غیر از|غیر|به ?جز|بجز) (?:در |تو )?',inH=(l,h)=>N([l.h,l.ad,l.t].join(' ')).replace(/ /g,'').includes(h.replace(/ /g,'')),nm=h=>h.replace(/اباد/,'آباد');
-for(const h of HOODS){eat(new RegExp(NOT+h,'g'),()=>add('غیر از '+nm(h),l=>!inH(l,h),3));eat(new RegExp(h,'g'),()=>add('محله: '+nm(h),l=>inH(l,h),3,'h'))}
+const NOT='(?<= )(?:غیر از|غیر|به ?جز|بجز) (?:در |تو )?',inH=(l,h)=>N([l.h,l.ad,l.t].join(' ')).replace(/ /g,'').includes(h.replace(/ /g,'')),nm=h=>LABEL.get(h)||h;
+for(const h of HOODS){eat(new RegExp(NOT+h+'(?![\\u0621-\\u06cc])','g'),()=>add('غیر از '+nm(h),l=>!inH(l,h),3));eat(hoodRe(h),()=>add('محله: '+nm(h),l=>inH(l,h),3,'h'))}
 for(const[k,n,a]of TY){let hit=0;eat(new RegExp(NOT+'('+a+')(?= )','g'),()=>add('غیر از '+n,l=>(l.ty||'apartment')!=k,5));eat(new RegExp('(?<= )('+a+')(های|ها|ی)?(?= )','g'),()=>hit=1);if(hit)add(n,l=>(l.ty||'apartment')==k,5,'ty')}
 eat(/(\d+) ?(?:تا|یا|الی) ?(\d+) ?(?:خوابه|خواب|اتاق)/g,(x,a,b)=>add(fa(+a)+' تا '+fa(+b)+' خواب',l=>l.b>=+a&&l.b<=+b,3));
 eat(/(حداقل )?(\d+) ?(خوابه|خواب|اتاق( خواب)?)( به بالا)?/g,(x,min,b,y,z,up)=>add((min||up?'حداقل ':'')+fa(+b)+' خواب',l=>min||up?l.b>=+b:l.b==+b,3));

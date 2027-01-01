@@ -1,7 +1,8 @@
 // خواندن متن آگهی در شیوه‌های گوناگون نوشتن
 import fs from 'fs';
 const src=fs.readFileSync(new URL('../public/panel.js',import.meta.url),'utf8');
-const parseAd=new Function(src.slice(src.indexOf('/*AD-START*/'),src.indexOf('/*AD-END*/'))+';return parseAd')();
+const window={};new Function('window',fs.readFileSync(new URL('../public/hoods.js',import.meta.url),'utf8'))(window);
+const parseAd=new Function('window',src.slice(src.indexOf('/*AD-START*/'),src.indexOf('/*AD-END*/'))+';return parseAd')(window);
 const S='sale',R='rent',C=[
 ['آپارتمان ۹۵ متری دو خوابه در معلم، قیمت ۶ میلیارد تومان، آسانسور و پارکینگ',{d:S,ty:'apartment',a:95,b:2,h:'معلم',p:6000,el:true,pk:1}],
 ['سلام وقت بخیر 🌹\nیه واحد دارم سمت هاشمیه ۱۱۰متر ۳خواب طبقه سوم\nقیمتش ۸/۵ میلیارد',{d:S,a:110,b:3,fl:3,h:'هاشمیه',p:8500}],
@@ -25,6 +26,10 @@ const S='sale',R='rent',C=[
 ['خانه ویلایی ۲۰۰ متر بنا دربست هفت تیر، ودیعه ۸۰۰ میلیون اجاره ۳۰ میلیون، بدون انباری',{ty:'villa',d:R,p:800,r:30,sr:false,a:200}],
 ['محله: شهرک غرب، ۸۸ متر، دو خواب، ۴۵۰۰ میلیون',{h:'شهرک غرب',p:4500,a:88,b:2}],
 ['آپارتمان در تهران ونک ۹۰ متر',{other:true}],
+['آپارتمان ۸۰ متر شهرک شیرین ۳ میلیارد، لوله‌کشی گاز و انشعاب کامل',{h:'شهرک شیرین'}],
+['۷۵ متر محله گاز، قیمت ۲ میلیارد',{h:'گاز',a:75}],
+['واحد ۹۰ متری چهارچشمه',{h:'چهارچشمه'}],
+['۱۰۰ متر فرامرز عباسی ۱۵، ۵ میلیارد',{h:'فرامرز عباسی 15'}],
 ['فروش آپارتمان ۱۰۰ متری فرهنگ ۱۲ قیمت ۷ میلیارد',{d:S,p:7000,a:100,h:'فرهنگ 12'}],
 ['رهن۴۰۰ اجاره۱۰ سجاد ۷۰متر',{d:R,p:400,r:10,a:70}],
 ['۵۰۰/۱۵ رهن و اجاره معلم ۹۰ متر',{d:R,h:'معلم',a:90}],

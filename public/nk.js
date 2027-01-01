@@ -1,6 +1,6 @@
 (()=>{const cr=document.querySelector('#bt .cr');if(cr)cr.insertAdjacentHTML('beforeend','<b></b><s></s><s></s><s></s>');
 const box=document.getElementById('nkf');if(!box)return;
-const HOODS=['معلم','پارک ملت','وکیل آباد','سجاد','احمدآباد','هاشمیه','هفت تیر','فرهنگ','صیاد شیرازی','دانشجو','قاسم آباد','الهیه','فلسطین','کوثر','هنرستان','آزادشهر'];
+const HOODS=NK_HOODS;
 const fa=n=>n.toLocaleString('fa-IR'),k=s=>norm(String(s||'')).replace(/\s/g,''),num=v=>parseFloat(en(v||'').replace(/(\d)\/(\d)/g,'$1.$2').replace(/[,٬]/g,''))||0;
 const money=v=>v>=1000?fa(v/1000)+' میلیارد':fa(v)+' میلیون';
 const inp=(n,l,h='')=>`<label>${l}<input type="text" name="${n}" ${h}></label>`;
