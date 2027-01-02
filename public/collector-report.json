@@ -1,5 +1,5 @@
 {
- "time": 1798834275,
+ "time": 1798872794,
  "test": false,
  "added": 0,
  "sources": [
@@ -15,9 +15,9 @@
    "name": "ملک ایرانی",
    "found": 0,
    "other_city": 0,
-   "problem": "صاحب سایت هنوز اجازه نداده است (فایل nikad-allow.txt).",
+   "problem": "به سایت وصل نشدیم.",
    "sample": [],
-   "detail": "Stop اجازه داده نشده: به‌جای فایل اجازه یک صفحه‌ی بزرگ برگشت"
+   "detail": "URLError <urlopen error [Errno -3] Temporary failure in name resolution>"
   },
   {
    "name": "مسکن یابان",
@@ -31,9 +31,9 @@
    "name": "مسکن فایل",
    "found": 0,
    "other_city": 0,
-   "problem": "سایت دیر جواب داد یا باز نشد.",
+   "problem": "به سایت وصل نشدیم.",
    "sample": [],
-   "detail": "TimeoutError The read operation timed out"
+   "detail": "URLError <urlopen error timed out>"
   }
  ]
 }
